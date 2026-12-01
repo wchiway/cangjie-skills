@@ -25,6 +25,7 @@ description: 基于仓颉官方文档辅助编写、解释、重构和排查 Can
 | 宏、反射、注解、C FFI、Android/iOS、跨平台 | [高级特性](references/advanced.md) |
 | 中心仓依赖、打包发布、API/ABI 兼容 | [发布与兼容](references/distribution.md) |
 | 定位任意章节、确认文档范围和版本差异 | [文档导航与来源](references/docs-map.md) |
+| 集合与异常路径资源关闭的完整小例子 | [任务范例](references/recipes.md) |
 
 ## 不要混淆的规则
 
