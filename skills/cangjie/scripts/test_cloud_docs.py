@@ -86,6 +86,15 @@ class CloudDocsTests(unittest.TestCase):
         self.assertEqual(download.call_count, 2)
         self.assertTrue(all(docs.SNAPSHOT in call.args[0] for call in download.call_args_list))
 
+    def test_fallback_cache_is_checked_before_retrying_primary(self):
+        with patch.object(docs, "download", side_effect=[URLError("unavailable"), self.body]):
+            self.assertEqual(self.run_cli("read", self.path)[0], 0)
+        with patch.object(docs, "download", side_effect=URLError("still unavailable")) as download:
+            code, out, _ = self.run_cli("read", self.path)
+        self.assertEqual(code, 0)
+        self.assertIn("Retrieved via cache", out)
+        download.assert_not_called()
+
     def test_branch_does_not_silently_switch_mirrors(self):
         with patch.object(docs, "download", side_effect=URLError("unavailable")) as download:
             code, _, err = self.run_cli("--ref", "main", "read", self.path)

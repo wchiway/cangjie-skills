@@ -158,9 +158,12 @@ def fetch_document(path, args, catalog):
                     return text, web_url, raw_url, "offline cache" if args.offline else "cache"
             except (OSError, ValueError, KeyError, TypeError):
                 pass
-        if args.offline:
-            errors.append(f"{source}: no valid cached document")
-            continue
+    if args.offline:
+        raise ValueError("No valid cached document for the allowed sources; offline mode never uses network.")
+    # Try the network only after checking every allowed source's cache.
+    for source in providers:
+        raw_url, web_url = urls(source, args.ref, path)
+        cache_file = args.cache_dir / (hashlib.sha256(raw_url.encode()).hexdigest() + ".json")
         try:
             text = download(raw_url, expected)
         except (OSError, ValueError, URLError, HTTPException) as error:
