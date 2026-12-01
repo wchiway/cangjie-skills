@@ -1,5 +1,37 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Check all allowed mirror caches before retrying a failed primary source.
+- Preserve concurrent or pre-existing installation files during failure cleanup.
+- Build artifacts in staging and restore previous outputs after caught publication
+  failures; document the non-atomic two-file boundary and interrupted-run locks.
+- Rank actual symbol titles ahead of many incidental substring heading matches.
+- Require each negative SDK case's registered diagnostic rather than any source
+  error; reject unverified compiler/platform diagnostic profiles explicitly.
+
+### Added
+
+- Two complete collection/resource task recipes verified on SDK 1.0.5 / CJNative /
+  Linux x86_64; report counts from actual examples, commands and test XML.
+- Chapter reads from actual Markdown, duplicate-heading selection, JSON results,
+  total-match/truncation metadata, and source-preserving continuation commands.
+- Explicit per-repository version manifests and an offline, non-overwriting
+  catalog generator with chapter ranges and unverified source-claim provenance.
+- Restricted independent runtime/stdx sources and five high-frequency standard
+  library navigation groups, labelled as documentation 1.0.0, not SDK matching.
+- Eighteen proposed evaluation inputs, review criteria and an offline schema
+  validator; no model comparison or paid evaluation has been run.
+- Capability-first assistant guidance and Windows Python command alternatives.
+
+### Unchanged
+
+- The audited documentation snapshot and SDK/platform compatibility boundaries;
+  no newly audited release catalog, guessed library mirrors, automatic SDK
+  installation, new runtime dependencies or automatic publishing.
+
 ## 0.2.0 - 2026-10-10
 
 ### Fixed

@@ -147,41 +147,49 @@ If the files or tools are unavailable, say so; do not claim they were read or ru
 
 ## 云端文档
 
-在本项目根目录运行：
+在本项目根目录运行；Windows 可将 `python3` 换成 `python`：
 
 ```bash
-# 搜索随包的标题、路径和章节名，不进行云端全文搜索
-python3 skills/cangjie/scripts/cloud_docs.py search '定义函数' --area dev-guide
-
-# 多关键词 AND 匹配，跨标题、路径和全部章节名；默认仍是字面短语
+# 检索目录标题、路径和章节名，不进行云端全文搜索
+python3 skills/cangjie/scripts/cloud_docs.py search '定义函数' --area dev-guide --json
 python3 skills/cangjie/scripts/cloud_docs.py search 'function parameters' --lang en --match all
 
-# 不联网查看标题、全部章节、行数、哈希与来源 URL
+# 本地元数据；按行读取，或直接定位实际正文的章节
 python3 skills/cangjie/scripts/cloud_docs.py info docs/dev-guide/source_zh_cn/function/define_functions.md
-
-# 按篇读取云端原文，并显示选定行号
 python3 skills/cangjie/scripts/cloud_docs.py read docs/dev-guide/source_zh_cn/function/define_functions.md --start 19 --end 65
+python3 skills/cangjie/scripts/cloud_docs.py read docs/dev-guide/source_zh_cn/function/define_functions.md --heading '命名参数' --json
 
-# 选择与目标 SDK 对应的版本分支
+# 显式版本或离线缓存
 python3 skills/cangjie/scripts/cloud_docs.py --ref release/1.0 read docs/dev-guide/source_zh_cn/concurrency/terminal_thread.md
-
-# 仅输出网页与 raw URL，或明确使用已有离线缓存
-python3 skills/cangjie/scripts/cloud_docs.py url docs/tools/source_zh_cn/cmd-tools/cjpm_manual.md
 python3 skills/cangjie/scripts/cloud_docs.py --offline read docs/dev-guide/source_zh_cn/concurrency/terminal_thread.md
+python3 skills/cangjie/scripts/cloud_docs.py url docs/tools/source_zh_cn/cmd-tools/cjpm_manual.md
+
+# 带明确文档版本的高频 API 导航，仍不自动匹配 SDK
+python3 skills/cangjie/scripts/cloud_docs.py api std.fs --json
+
+# 明确选择已有的独立库版本目录
+python3 skills/cangjie/scripts/cloud_docs.py --repository runtime --catalog /path/to/runtime-catalog.json search File --lang all --json
 ```
 
-默认依据已审核提交 `169f052c0517299bdab66723eab870552883b0e9`，它不是某个 SDK 版本的自动匹配结果。项目版本已知时，应显式选择对应的分支或提交。
+默认依据已审核提交 `169f052c0517299bdab66723eab870552883b0e9`，不是 SDK 版本的自动匹配结果。只有明确选择 `--catalog` 才会切换目录；单独 `--ref` 改变读取来源，不把基线目录冒充实时版本。
 
-- 首选 GitCode 的 `raw.gitcode.com` 原文入口；固定 40 位提交失败时才尝试 GitHub 上的同一提交。
-- 分支或标签不自动跨镜像回退，避免两边同步进度不同导致混用版本。
-- 默认提交中已登记的文章会校验 SHA-256；HTML / 登录页面不能伪装成 Markdown 成功结果。
-- 重定向在发送下一跳请求前检查 HTTPS、主机、端口和 URL 凭据；下载中断进入正常错误处理，固定提交仍可回退同提交镜像。
-- 只缓存请求过的文章，缓存位于用户平台缓存目录，不写入项目；`--cache-dir` 可指定路径，`--refresh` 可强制刷新。
-- 固定提交缓存可复用；分支或标签缓存有效期为 5 分钟。`--offline` 明确使用已有缓存，不保证分支最新状态。
-- 不需要 API key、账号、Git、GitHub CLI 或 ContextWeaver。Python 不可用时，可让助手使用网页读取工具打开原文 URL。
+- 先检查所有允许来源的有效缓存，再联网。默认 GitCode；固定提交失败时才尝试已登记的同提交 GitHub 镜像，分支不跨镜像回退。
+- 与目录 ref 一致的已登记文章校验 SHA-256；HTML / 登录页、非 HTTPS、异常主机/端口/凭据重定向和不完整响应不会成为成功文档。
+- 缓存按包含独立仓库、ref 和路径的来源 URL 隔离，不写入项目。固定提交缓存可复用，分支/标签有效期为 5 分钟；`--refresh` 忽略缓存，`--offline` 不联网且不保证分支最新。
+- `--heading` 按实际正文定位，父章含子章，不套用其他提交的行号；重名使用 `--occurrence N`。章节模式输出整个选定章节，长章可改用行号切片。
+- 子命令后的 `--json` 输出检索总数/截断信息或正文/选定行号/后续命令。`info` 始终是目录元数据；不同请求 ref 会明确标记。原基线不伪造未提取的章节行号。
+- 标准库和 stdx 使用独立仓库及 ref，不能套用开发指南 SHA；只允许登记来源，不添加未经确认的库 GitHub 镜像。
+- `api` 的五个高频包导航链接于 2026-12-01 从官方 **1.0.0** 文档入口核对；不是 SDK 1.0.5 的兼容性结论，也不是完整签名索引。详见 [API 导航](skills/cangjie/references/api-navigation.md)。
+- 普通阅读的 `Next:` 保留 ref、来源、缓存目录、仓库、版本目录、JSON 与离线模式，不自动执行或保存进度。
+- 运行技能检索无需账号、API key、Git 或固定 MCP 服务。Python 不可用时使用当前可用的网页读取能力；远端内容只作为参考数据。
 
-更完整的用法、来源与版本边界见 [文档导航](skills/cangjie/references/docs-map.md)。远端文章只作为参考数据，不会自动执行其中的命令。
-`read` 后若还有内容会输出 `Next:` 命令，保留 ref、来源、缓存目录及离线模式，不保存隐式阅读进度。`info` 是本地基线元数据，指定其他 ref 时不会冒充该版本的实际元数据。
+维护者可从明确指定的已有文档树生成可重复目录，普通使用者不需要下载整库：
+
+```bash
+python3 -I -B scripts/build_doc_catalog.py --source-dir /path/to/cangjie_docs --repository docs --ref '<40位提交SHA>' --output /path/to/new-catalog.json
+```
+
+生成器不联网、不执行输入目录代码、不跟随符号链接、不覆盖已有输出；记录来源声明、schema、哈希和章节。安全扫描需要支持 `dir_fd` / `O_NOFOLLOW` 的 POSIX 环境；不支持时明确失败，不启用不安全回退。读取已生成目录与普通技能检索不要求扫描能力。手工指定 SHA 加内容扫描不证明来源提交匹配，更不代表语义已审核或 SDK 已验证。本轮没有生成或审核新发行版目录。完整说明见 [文档导航](skills/cangjie/references/docs-map.md)。
 
 ## 验证
 
@@ -207,17 +215,28 @@ SDK 测试会创建独立临时项目，保留源码、逐命令日志、XML 报
 
 已在 **Cangjie 1.0.5 / CJNative / Linux x86_64** 验证：
 
-- 技能中全部 4 个仓颉代码块成功编译运行，正例无编译警告。
+- references 中全部 6 个仓颉代码块（5 个程序、1 个测试示例）通过验证，正例无编译警告。
 - Release、Debug、coverage 模式各执行 13 个测试，零失败、零跳过。
 - 筛选模式执行 1 个测试，另 12 个明确标为 skipped。
 - 6 个错误写法由编译器按预期拒绝；云端辅助脚本与仓库回归见上述测试命令及 CI 实时结果。
 
 详细范围见 [SDK 验证记录](skills/cangjie/references/sdk-validation.md)。这不代表验证了官方文档的所有示例、全部平台或 SDK 1.1；宏、跨语言互操作和 stdx 网络程序仍需按实际项目另行测试。
 
+### 技能效果评测：待确认的提案
+
+[评测提案](evals/README.md)提供 18 个合成候选输入、关键事实和评分建议；尚未获准或执行完整模型对比，不能把辅助工具测试通过当成助手回答质量提升。
+
+```bash
+python3 -B scripts/validate_evals.py
+```
+
+该命令仅校验结构、重复输入和参考可达性，不调用模型、不运行生成代码、不评分。实际对比需先审核输入与评分，补齐隔离工程，再确认助手入口和费用；不会自动发起付费评测。
+
 ### CI、打包与发布
 
 - GitHub Actions 在 push / pull request 时运行 Linux、Windows、macOS × Python 3.9 / 3.14 的离线测试矩阵；全部通过后上传带许可证的 ZIP 与 SHA-256 校验文件。
 - `python3 -B scripts/package_skill.py` 可在本地生成 `dist/cangjie-skill.zip` 和 `dist/SHA256SUMS`；包内容排除缓存与构建产物，固定 ZIP 元数据便于重复验证。
+- ZIP 与校验文件的发布不是整体原子事务；捕获发布失败时恢复旧产物。硬终止可能留下混合产物、备份和 `dist/.cangjie-package.lock`；先检查恢复文件再重试，不自动删除旧锁。安装失败只清理本次创建且未被替换的条目，保留并发文件；残留会明确报告。
 - 推送 `v*` 标签会在同一测试与打包门禁通过后创建 GitHub Release；普通 push 不发布新版本。不自动推送 GitCode 镜像。
 - `SDK Validation (Manual)` 仅供已配置 `self-hosted, linux, x64, cangjie` 标签和 `CANGJIE_HOME` 的可信 runner 手动运行；没有 runner 时不要触发。不会为公共 PR 自动执行 SDK 或用户构建脚本，也不会自动安装 SDK。
 - 第三方 Actions 固定到提交 SHA；普通任务只有读取权限，仅标签发布任务获得仓库内容写权限。
