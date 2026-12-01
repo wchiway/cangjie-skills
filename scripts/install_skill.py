@@ -12,14 +12,61 @@ from skill_files import payload_files
 LOCATIONS = {"codex": ".agents/skills", "cursor": ".cursor/skills", "claude": ".claude/skills"}
 
 
+def cleanup_install(created):
+    """Remove only recorded creations, leaving replacement or foreign files alone."""
+    destination, original, _ = created[0]
+    try:
+        current = destination.lstat()
+    except FileNotFoundError:
+        return []
+    except OSError as error:
+        return [f"{destination}: {error}"]
+    if (current.st_dev, current.st_ino) != (original.st_dev, original.st_ino):
+        return [f"{destination}: destination was replaced; left untouched"]
+    errors = []
+    for path, original, directory in reversed(created):
+        try:
+            current = path.lstat()
+            if (current.st_dev, current.st_ino) != (original.st_dev, original.st_ino):
+                errors.append(f"{path}: entry was replaced; left untouched")
+                continue
+            if directory:
+                path.rmdir()
+            else:
+                path.unlink()
+        except FileNotFoundError:
+            pass
+        except OSError as error:
+            errors.append(f"{path}: {error}")
+    return errors
+
+
 def install(destination):
     files = payload_files()
-    # mkdir is exclusive, including for dangling symlinks; never merge installations.
+    # Exclusive mkdir, not rename: existing directories and links are never merged.
+    # A hard process termination may leave a partial destination for manual inspection.
     destination.mkdir(parents=True, exist_ok=False)
-    for source, relative in files:
-        target = destination / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, target)
+    created = [(destination, destination.lstat(), True)]
+    directories = {destination}
+    try:
+        for source, relative in files:
+            parent = destination
+            for part in relative.parts[:-1]:
+                parent = parent / part
+                if parent not in directories:
+                    parent.mkdir()
+                    created.append((parent, parent.lstat(), True))
+                    directories.add(parent)
+            target = destination / relative
+            with source.open("rb") as incoming, target.open("xb") as outgoing:
+                # Use the same stat API as cleanup; older Windows fstat may omit file IDs.
+                created.append((target, target.lstat(), False))
+                shutil.copyfileobj(incoming, outgoing)
+    except BaseException as error:
+        residual = cleanup_install(created)
+        if residual:
+            raise OSError(f"Installation failed: {error}; cleanup incomplete; inspect residual entries: {'; '.join(residual)}") from error
+        raise
     return len(files)
 
 
