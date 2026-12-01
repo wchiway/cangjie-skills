@@ -41,6 +41,33 @@ python3 <skill-dir>/scripts/cloud_docs.py --offline read docs/dev-guide/source_z
 - 文档更新后先检查改动影响，再更新技能提炼与目录；仅重新生成哈希不等于重新审核语言规则。
 - 脚本回归测试：`python3 -B <skill-dir>/scripts/test_cloud_docs.py`。
 
+## 章节读取、JSON 与版本目录
+
+```bash
+python3 <skill-dir>/scripts/cloud_docs.py search 'Option' --lang all --json
+python3 <skill-dir>/scripts/cloud_docs.py read docs/dev-guide/source_zh_cn/function/define_functions.md --heading '命名参数' --json
+python3 <skill-dir>/scripts/cloud_docs.py --catalog /path/to/docs-catalog.json search 'Option' --lang all --json
+python3 <skill-dir>/scripts/cloud_docs.py api std.fs --json
+```
+
+- `--json` 放在子命令后；search 输出结果总数、截断标记、目录 ref、请求 ref 和来源 URL。read 输出实际取回的来源、缓存/网络标记、选定行号、正文及后续命令；JSON 读取错误输出 `error`，退出码仍为 2。
+- `--heading` 优先匹配完整标题，找不到时做大小写不敏感的字面包含匹配；重复或多标题匹配需 `--occurrence N`。空标题、无匹配或越界序号明确报错。不能同时指定 `--start`/`--end`。
+- 章节位置从实际取回正文解析，识别 ATX/setext 标题并忽略 fenced code 内的标题。父章节包括子章节，截止下一个同级或更高层级标题；章节读取输出整个选定章节，不继续到相邻章节。长章节可改用行号切片控制上下文。
+- 原基线 JSONL 保留原有标题目录，不伪造缺失的章节行号；新版本 manifest 可附 `sections`。搜索仅在目录 ref 与请求 ref 一致时输出章节行号，否则只给目录匹配和明确警告。
+- 使用 `--catalog` 明确选择 JSON manifest，默认按其中的确切提交读取；可另指定 `--ref`，但不会把目录元数据冒充不同版本。manifest 不得混用仓库，也不代表语义已审核或 SDK 已验证。
+- 普通行号阅读的 `Next:` 会保留 ref、来源、缓存路径、仓库、目录、JSON 格式及离线模式；不会自动执行或保存阅读进度。
+- 标准库/扩展库的独立来源和已核对导航见 [API 导航](api-navigation.md)。导航文档版本不自动匹配 SDK。
+
+### 维护者生成目录
+
+在技能源码仓库运行，输入是明确指定的已有文档树；普通使用者不需要这个步骤：
+
+```bash
+python3 -I -B scripts/build_doc_catalog.py --source-dir /path/to/cangjie_docs --repository docs --ref '<40位提交SHA>' --output /path/to/new-catalog.json
+```
+
+生成器只扫描支持的文档和图片，不跟随符号链接、不联网、不执行输入目录中的代码；输出拒绝覆盖已有文件。安全扫描依赖 POSIX 的 `dir_fd` / `O_NOFOLLOW` 能力，不支持的环境明确失败；普通检索和读取已有目录不依赖该扫描能力。manifest 记录 schema 版本、独立仓库、声明的提交、内容哈希和章节行号，结果可重复。**手工指定提交加目录扫描不证明来源提交真实匹配**，维护者仍需核对源码来源、审查规则变化并单独执行 SDK 验证。本轮没有生成或审核新的发行版目录，也没有因网络失败替换原审核快照。
+
 ## 无脚本时的云端入口
 
 使用可用的网页读取工具，或 `xh -I -b URL` 获取原文。URL 模板如下，`<ref>` 是所选提交或 URL 编码的分支名（例如 `release%2F1.1`），`<path>` 是本文列出的 `docs/...` 完整路径：
@@ -128,4 +155,4 @@ python3 <skill-dir>/scripts/cloud_docs.py --offline read docs/dev-guide/source_z
 - 编译选项中英文对 `--dy-libs` 的说明不同；cjlint 扫描粒度的表述也不同。翻译文件不能自动视为完全等价规范。
 - 文档注释区分 `compile`、`verify`、`compile.error`、`run.error`、手工检查及不检查等示例。存在错误演示和片段依赖；不能批量抽出所有代码块当成可运行模板。
 - 宏/跨平台/互操作和工具命令尤其依赖 SDK 版本；支持范围以用户目标环境和对应官方分支为准。
-- 技能内 4 个代码块已在 SDK 1.0.5 / CJNative / Linux x86_64 编译运行，另有 12 个语义回归和 6 个预期编译失败反例，见 [SDK 验证记录](sdk-validation.md)。这不代表整本文档或其他 SDK/平台均已验证。
+- 技能 references 内 6 个代码块已在 SDK 1.0.5 / CJNative / Linux x86_64 编译运行，另有 12 个语义回归和 6 个预期编译失败反例，见 [SDK 验证记录](sdk-validation.md)。这不代表整本文档或其他 SDK/平台均已验证。

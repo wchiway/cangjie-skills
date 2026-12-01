@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-01",
+  "provenance_url": "https://docs.cangjie-lang.cn/docs/1.0.0/libs/std/std_module_overview.html",
+  "scope": "Version-labelled navigation links, not a complete signature index or SDK compatibility claim.",
+  "entries": [
+    {
+      "package": "std.collection",
+      "symbols": ["ArrayList", "HashMap", "HashSet"],
+      "repository": "runtime",
+      "documentation_version": "1.0.0",
+      "url": "https://docs.cangjie-lang.cn/docs/1.0.0/libs/std/collection/collection_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.0/libs/std/collection/collection_package_api/collection_package_class.html"
+    },
+    {
+      "package": "std.fs",
+      "symbols": ["File", "Directory", "Path"],
+      "repository": "runtime",
+      "documentation_version": "1.0.0",
+      "url": "https://docs.cangjie-lang.cn/docs/1.0.0/libs/std/fs/fs_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.0/libs/std/fs/fs_package_api/fs_package_classes.html"
+    },
+    {
+      "package": "std.io",
+      "symbols": ["InputStream", "OutputStream", "IOStream"],
+      "repository": "runtime",
+      "documentation_version": "1.0.0",
+      "url": "https://docs.cangjie-lang.cn/docs/1.0.0/libs/std/io/io_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.0/libs/std/io/io_package_api/io_package_interfaces.html"
+    },
+    {
+      "package": "std.unittest",
+      "symbols": ["TestGroup", "TestSuite", "UnittestCase"],
+      "repository": "runtime",
+      "documentation_version": "1.0.0",
+      "url": "https://docs.cangjie-lang.cn/docs/1.0.0/libs/std/unittest/unittest_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.0/libs/std/unittest/unittest_package_api/unittest_package_classes.html"
+    },
+    {
+      "package": "std.sync",
+      "symbols": ["Mutex", "AtomicInt64", "Condition"],
+      "repository": "runtime",
+      "documentation_version": "1.0.0",
+      "url": "https://docs.cangjie-lang.cn/docs/1.0.0/libs/std/sync/sync_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.0/libs/std/sync/sync_package_api/sync_package_classes.html"
+    }
+  ]
+}

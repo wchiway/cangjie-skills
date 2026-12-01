@@ -14,6 +14,11 @@ Changes include condensed and reorganized documentation, extracted chapter
 metadata, combined and adjusted examples, SDK validation, and retrieval tools.
 The original repository and its images are not bundled.
 
+API navigation additionally records links from the official standard-library
+index at https://docs.cangjie-lang.cn/docs/1.0.0/libs/std/std_module_overview.html,
+checked on 2026-12-01. These are version-labelled navigation links, not copied
+API pages, a new audited repository snapshot, or a claim of SDK compatibility.
+
 Documentation, instructions, metadata, assets, catalog data, and Cangjie
 examples/tests are CC BY 4.0. Original Python scripts are MIT. Both full license
 texts and the upstream attribution are in [LICENSE](LICENSE). Keep this notice

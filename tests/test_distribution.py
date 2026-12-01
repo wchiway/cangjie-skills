@@ -18,6 +18,23 @@ from skill_files import payload_files
 
 
 class DistributionTests(unittest.TestCase):
+    def test_public_navigation_json_is_required_but_other_json_is_excluded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory)
+            for name in ("SKILL.md", "LICENSE", "NOTICE.md"):
+                (source / name).write_text("fixture", encoding="utf-8")
+            references = source / "references"
+            references.mkdir()
+            navigation = references / "api-map.json"
+            navigation.write_text("{}", encoding="utf-8")
+            (references / "credentials.json").write_text("{}", encoding="utf-8")
+            selected = {path.as_posix() for _, path in payload_files(source)}
+            self.assertIn("references/api-map.json", selected)
+            self.assertNotIn("references/credentials.json", selected)
+            navigation.unlink()
+            with self.assertRaisesRegex(ValueError, "api-map"):
+                payload_files(source)
+
     def test_failed_install_removes_only_its_partial_files_and_can_retry(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "skills/cangjie"
