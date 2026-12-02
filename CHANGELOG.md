@@ -14,6 +14,8 @@
 
 ### Added
 
+- A root INSTALL.md for assistant-neutral installation, safe updates, target
+  selection, complete-bundle verification, loading and permission boundaries.
 - Explicit `--update` installation with persistent backups, legacy single-skill
   migration, managed-file hashes, local-file preservation, update previews,
   conflict checks and failure recovery; existing installs need not be deleted.

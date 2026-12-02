@@ -19,6 +19,8 @@
 
 需要 Git 和 Python 3.9+；**安装技能和检索目录不需要仓颉 SDK**。
 
+让通用 AI 助手协助安装时，先让其读取 [INSTALL.md](INSTALL.md)：按宿主选择目标、预览安装或更新，再验证完整技能集与加载状态。
+
 ```bash
 git clone https://github.com/wchiway/cangjie-skills.git
 cd cangjie-skills
@@ -51,6 +53,7 @@ Claude Code 可使用 `/cangjie`、`/cangjie-doctor`、`/cangjie-docs`、`/cangj
 ```text
 cangjie-skills/
 |-- README.md
+|-- INSTALL.md           面向通用 AI 助手的安装、更新与验证流程
 |-- LICENSE
 |-- CHANGELOG.md
 |-- .github/workflows/   CI、发布与手动 SDK 验证

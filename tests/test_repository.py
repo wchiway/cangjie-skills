@@ -1,5 +1,8 @@
 from pathlib import Path
 import re
+import shlex
+import subprocess
+import sys
 import unittest
 
 import cloud_docs
@@ -35,7 +38,7 @@ class RepositoryTests(unittest.TestCase):
                     self.assertGreaterEqual(row["lines"], 0)
 
     def test_relative_links_exist_and_references_are_reachable(self):
-        documents = [ROOT / "README.md", *sorted((ROOT / "skills").rglob("*.md"))]
+        documents = [ROOT / "README.md", ROOT / "INSTALL.md", *sorted((ROOT / "skills").rglob("*.md"))]
         graph = {}
         for document in documents:
             targets = []
@@ -74,3 +77,34 @@ class RepositoryTests(unittest.TestCase):
         self.assertIn("$cangjie", text)
         for asset in re.findall(r'icon_(?:small|large): "([^"]+)"', text):
             self.assertTrue((SKILL / asset).is_file())
+
+
+    def test_install_guide_matches_installer_options_and_bundle_names(self):
+        guide = (ROOT / "INSTALL.md").read_text(encoding="utf-8")
+        self.assertIn("(INSTALL.md)", (ROOT / "README.md").read_text(encoding="utf-8"))
+        help_result = subprocess.run(
+            [sys.executable, "-B", str(ROOT / "scripts/install_skill.py"), "--help"],
+            capture_output=True, text=True, timeout=15,
+        )
+        self.assertEqual(help_result.returncode, 0, help_result.stderr)
+        supported = set(re.findall(r"--[a-z][a-z0-9-]*", help_result.stdout))
+        commands = re.findall(r"^python3 -B scripts/install_skill\.py .+$", guide, re.M)
+        self.assertTrue(commands)
+        for command in commands:
+            with self.subTest(command=command):
+                arguments = shlex.split(command)[3:]
+                options = {argument for argument in arguments if argument.startswith("--")}
+                self.assertTrue(options <= supported, f"Unknown installer options: {options - supported}")
+                if "--help" in options:
+                    continue
+                self.assertEqual(len(options & {"--assistant", "--skills-dir", "--destination"}), 1)
+                if options & {"--backup-dir", "--overwrite-modified"}:
+                    self.assertIn("--update", options)
+                if "--project" in options:
+                    self.assertIn("--assistant", options)
+                if "--assistant" in options:
+                    self.assertIn(arguments[arguments.index("--assistant") + 1], {"codex", "cursor", "claude"})
+        for directory in (ROOT / "skills").iterdir():
+            if directory.is_dir():
+                self.assertIn(f"`{directory.name}`", guide)
+        self.assertEqual(len(re.findall(r"^\s*```", guide, re.M)) % 2, 0)
