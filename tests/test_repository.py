@@ -108,3 +108,15 @@ class RepositoryTests(unittest.TestCase):
             if directory.is_dir():
                 self.assertIn(f"`{directory.name}`", guide)
         self.assertEqual(len(re.findall(r"^\s*```", guide, re.M)) % 2, 0)
+
+    def test_generic_agent_guide_is_directory_copy_only(self):
+        guide = (ROOT / "INSTALL.md").read_text(encoding="utf-8")
+        generic = guide.split("### 通用 AI Agents：仅复制 Skills\n", 1)[1].split("\n## 3.", 1)[0]
+        self.assertIn("只复制 `skills/`", generic)
+        self.assertIn("不运行安装器或更新器", generic)
+        self.assertIn("不生成 `.cangjie-install.json`", generic)
+        self.assertIn("不创建 `AGENTS.md`、`CLAUDE.md`", generic)
+        self.assertIn("本流程的部署改动只限对应 Skill 父目录", generic)
+        self.assertNotRegex(generic, r"(?m)^\s*python3 .*scripts/")
+        self.assertIn("本安装流程不采用项目规则桥接", guide)
+        self.assertNotIn("可在用户授权后采用项目规则桥接", guide)
