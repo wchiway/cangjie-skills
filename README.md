@@ -2,7 +2,16 @@
 
 面向 AI 编程助手的仓颉（Cangjie）语言技能集，帮助编写、解释、重构和排查仓颉代码。
 
-目前提供一个技能：[`cangjie`](skills/cangjie/SKILL.md)。技能保留经过整理的语言规则与轻量章节目录，需要细节时按篇读取公开云端文档，**不要求使用者下载或克隆仓颉文档仓库**。
+提供 **4 个可见入口 + 6 个内部技能**，以 [`cangjie`](skills/cangjie/SKILL.md) 为编程助手主入口。保留经过整理的语言规则与轻量章节目录，需要细节时按篇读取公开云端文档，**不要求使用者下载或克隆仓颉文档仓库**。
+
+| 可见入口 | 用途 |
+| --- | --- |
+| [`cangjie`](skills/cangjie/SKILL.md) | 自动初始化项目说明，进入当前会话的仓颉编程助手模式，按任务路由 |
+| [`cangjie-doctor`](skills/cangjie-doctor/SKILL.md) | 只读环境检测、五个工具发现及可选 SDK 版本探测 |
+| [`cangjie-docs`](skills/cangjie-docs/SKILL.md) | 文档搜索、章节查询、原文读取与版本化 API 导航 |
+| [`cangjie-cjpm-init`](skills/cangjie-cjpm-init/SKILL.md) | 在明确的新/空目标目录运行 `cjpm init`，不覆盖现有项目 |
+
+内部技能：[`cangjie-init`](skills/cangjie-init/SKILL.md)、[`cangjie-cjc`](skills/cangjie-cjc/SKILL.md)、[`cangjie-cjpm`](skills/cangjie-cjpm/SKILL.md)、[`cangjie-cjdb`](skills/cangjie-cjdb/SKILL.md)、[`cangjie-cjfmt`](skills/cangjie-cjfmt/SKILL.md)、[`cangjie-cjlint`](skills/cangjie-cjlint/SKILL.md)。这些技能设置 `user-invocable: false`，进入编程模式后按需读取，不要求用户逐个调用。
 
 这是独立整理的社区技能项目，不是华为、仓颉项目或 OpenAI 官方发布的产品，也不代表获得其认可。
 
@@ -19,14 +28,18 @@ python3 -B skills/cangjie/scripts/cloud_docs.py search Option --lang all
 
 然后向 Codex 输入：`使用 $cangjie，先核对项目 SDK 版本，再帮我排查这个 Option 类型错误。`
 Cursor / Claude Code 用户把安装参数改为 `--assistant cursor` / `--assistant claude`。
-Windows 可将 `python3` 替换为 `python`。安装器复制完整技能及许可证，拒绝覆盖已有安装；可先加 `--dry-run` 预览。
+Windows 可将 `python3` 替换为 `python`。安装器一次复制全部 10 个技能及许可证，任一同名目标已存在时拒绝覆盖；可先加 `--dry-run` 预览。
+
+Claude Code 可使用 `/cangjie`、`/cangjie-doctor`、`/cangjie-docs`、`/cangjie-cjpm-init`。`/cangjie` 自动读取 `cangjie-init`，安全创建或追加项目根目录的 `AGENTS.md` 说明，再进入当前会话编程模式；Git 项目添加精确的本地排除，已跟踪文件不会被取消跟踪。已有受管说明不重复写，用户改过的块或不完整标记明确报冲突，不覆盖。无写权限/Python 时报告阻塞，仍可只读辅助。
+
+模式不是后台进程或全局配置：后续仓颉任务自动加载相应工具技能，用户退出或切换无关任务时停止路由。自动选择技能不等于自动执行全部工具，也不绕过构建、调试和格式化的权限；单独检测/文档查询不创建说明或进入模式。
 
 仓库：[GitHub](https://github.com/wchiway/cangjie-skills) · [GitCode](https://gitcode.com/chiway/cangjie-skills) · [变更记录](CHANGELOG.md) · [发布包](https://github.com/wchiway/cangjie-skills/releases)
 
 ## 能力
 
 - 仓颉语法、函数、Option、模式匹配、类型、泛型、集合及包管理。
-- `cjc` / `cjpm` 构建、测试、格式化、调试和部署指导。
+- 独立的 `cjc` 编译/链接、`cjpm` 包管理/构建/测试、`cjdb` 调试、`cjfmt` 格式化和 `cjlint` 静态检查技能。
 - 并发、同步、协作取消、文件与网络 I/O 的易错规则。
 - 宏、反射、C FFI、Java / Objective-C 互操作与跨平台文档导航。
 - 中心仓依赖、发布流程和 API / ABI 兼容性注意事项。
@@ -44,22 +57,22 @@ cangjie-skills/
 |-- scripts/            安装与打包工具
 |-- tests/              无 SDK 的完整回归测试入口
 `-- skills/
-    `-- cangjie/
-        |-- SKILL.md
-        |-- LICENSE
-        |-- NOTICE.md
-        |-- agents/openai.yaml
-        |-- assets/
-        |-- references/
-        |   |-- docs-map.md
-        |   |-- docs-inventory.jsonl
-        |   |-- sdk-validation.md
-        |   `-- ...
-        `-- scripts/
-            |-- cloud_docs.py
-            |-- test_cloud_docs.py
-            |-- test_sdk.py
-            `-- sdk_semantics_test.cj
+    |-- cangjie/             主入口及共享资源（references/、scripts/）
+    |   |-- SKILL.md
+    |   |-- LICENSE / NOTICE.md
+    |   |-- agents/openai.yaml / assets/
+    |   `-- scripts/         cloud_docs.py、doctor.py、project_init.py、SDK 验证器
+    |-- cangjie-doctor/      可见：环境检测
+    |-- cangjie-docs/        可见：文档查询
+    |-- cangjie-cjpm-init/   可见：创建项目
+    |-- cangjie-init/        内部：AGENTS.md 说明
+    |-- cangjie-cjc/         内部：编译与链接
+    |-- cangjie-cjpm/        内部：包管理、构建与测试
+    |-- cangjie-cjdb/        内部：调试
+    |-- cangjie-cjfmt/       内部：格式化
+    `-- cangjie-cjlint/      内部：静态检查
+
+# 每个目录含 SKILL.md、LICENSE、NOTICE.md；工具细节按需读 references/usage.md。
 ```
 
 ## 本地使用
@@ -79,30 +92,28 @@ python3 -B scripts/install_skill.py --assistant claude
 # 项目级安装：项目目录必须已存在
 python3 -B scripts/install_skill.py --assistant claude --project /path/to/project
 
-# 其他支持完整 SKILL.md 文件夹的工具：明确指定新的目标技能目录
+# 其他助手：明确指定技能父目录；仅创建本项目的十个子目录
+python3 -B scripts/install_skill.py --skills-dir /path/to/skills --dry-run
+
+# 兼容旧参数：主技能目录必须名为 cangjie，同时安装其九个 sibling
 python3 -B scripts/install_skill.py --destination /path/to/skills/cangjie --dry-run
 ```
 
 | 助手 | 用户级目录 | 项目级目录 | 加载方式与官方说明 |
 | --- | --- | --- | --- |
-| Codex | `~/.agents/skills/cangjie` | `.agents/skills/cangjie` | `$cangjie` 或自动选择；[官方文档](https://developers.openai.com/codex/skills) |
-| Cursor | `~/.cursor/skills/cangjie` | `.cursor/skills/cangjie` | 在 Agent 中选择技能或按任务自动选择；[官方文档](https://cursor.com/docs/skills) |
-| Claude Code | `~/.claude/skills/cangjie` | `.claude/skills/cangjie` | `/cangjie` 或按任务自动选择；[官方文档](https://code.claude.com/docs/en/skills) |
+| Codex | `~/.agents/skills/` | `.agents/skills/` | `$cangjie` 或自动选择；[官方文档](https://developers.openai.com/codex/skills) |
+| Cursor | `~/.cursor/skills/` | `.cursor/skills/` | 在 Agent 中选择技能或按任务自动选择；[官方文档](https://cursor.com/docs/skills) |
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` | `/cangjie` 或按任务自动选择；[官方文档](https://code.claude.com/docs/en/skills) |
 
-目录说明于 2026-10-10 核对。其他助手不保证识别 Codex 专用的 `agents/openai.yaml`，核心入口仍是 `SKILL.md`。本机安装不等于云端会话已获得技能；远程环境需另外部署。
+目录说明于 2026-10-10 核对；Claude Code 的隐藏入口字段于 2026-12-02 根据官方 Skills 文档核对：`user-invocable: false` 隐藏用户菜单、允许助手调用，不设置阻断自动调用的 `disable-model-invocation: true`。隐藏不构成访问控制或模式开关，内部技能正文也要求从主入口路由。其他助手是否支持同字段未确认，不能保证其菜单也只有四项；可读取内部文件完成相同任务路由。
 
-也可从 GitHub Releases 下载 `cangjie-skill.zip`，核对 `SHA256SUMS` 后，将其中的整个 `cangjie` 目录放到上述 skills 目录；保留 `LICENSE` 和 `NOTICE.md`。安装前检查同名目标，不要覆盖或合并已有目录。
+其他助手不保证识别 Codex 专用的 `agents/openai.yaml`，核心入口仍是 `SKILL.md`。本机安装不等于云端会话已获得技能；远程环境需另外部署。
 
-### Codex 的符号链接方式
+也可从 GitHub Releases 下载 `cangjie-skill.zip`，核对 `SHA256SUMS` 后，将其中 `skills/` 下的全部十个目录放到上述 skills 目录；保留每个目录的 `LICENSE` 和 `NOTICE.md`。安装前检查所有同名目标，不要覆盖或合并已有目录。旧单技能包不含新入口，只有新构建的技能集包具备完整路由。
 
-按照 [Codex 官方技能文档](https://developers.openai.com/codex/skills)，用户级技能目录是 `~/.agents/skills`，也支持符号链接。若本项目放在 `~/cangjie-skills`，可在终端运行：
+### Codex 的完整技能集
 
-```bash
-mkdir -p "$HOME/.agents/skills"
-ln -s "$HOME/cangjie-skills/skills/cangjie" "$HOME/.agents/skills/cangjie"
-```
-
-若目标已存在，先检查现有技能，不要强制覆盖；项目放在其他路径时相应调整源路径。也可以将 `skills/cangjie` 复制到目标项目的 `.agents/skills/cangjie`，按项目使用。
+按照 [Codex 官方技能文档](https://developers.openai.com/codex/skills)，用户级技能目录是 `~/.agents/skills`，也支持符号链接。拆分后不要只链接或复制 `cangjie`：其内部入口与共享文档依赖 sibling 路径。优先使用安装器安装全部十个目录；若手工安装，先检查所有目标并完整保留相邻结构，不要强制覆盖现有技能。
 
 加载后可显式调用：
 
@@ -142,8 +153,27 @@ If the files or tools are unavailable, say so; do not claim they were read or ru
 
 ### 更新与卸载
 
-安装器只复制、不覆盖、不自动更新。更新时先拉取仓库或下载新发布包，检查本地修改，将现有安装移动到 skills 目录之外备份，再重新安装；不要把备份放在会被助手扫描的 skills 目录内。
-卸载时只移除自己安装的 `cangjie` 目录（符号链接安装则仅移除链接），不需要更改全局配置。
+安装器只复制、不覆盖、不自动更新。更新时先拉取仓库或下载新发布包，检查本地修改，将本项目已有安装（旧版只有 `cangjie`，新版共十个目录）整体移动到 skills 目录之外备份，再重新安装；不要把备份放在会被助手扫描的 skills 目录内。不移动或删除其他来源的同名技能，先解决归属冲突。
+卸载时只移除自己安装的本项目十个目录（符号链接安装则仅移除链接），不需要更改全局配置。项目 `AGENTS.md` 和本地排除不会因卸载自动删除，先审查内容再手工处理。
+
+## 环境检测与项目说明
+
+以下从本仓库根目录运行；安装后将脚本路径换成实际 `cangjie/scripts/` 所在路径：
+
+```bash
+# doctor 默认只读发现，不运行 SDK、构建或调试器
+python3 -B skills/cangjie/scripts/doctor.py --json
+python3 -B skills/cangjie/scripts/doctor.py --probe --timeout 5 --json
+python3 -B skills/cangjie/scripts/doctor.py --require cjlint --json
+
+# init 在实际项目根目录生成/追加说明；预览不写任何文件
+python3 -B skills/cangjie/scripts/project_init.py --project-root /path/to/project --dry-run --json
+python3 -B skills/cangjie/scripts/project_init.py --project-root /path/to/project --json
+```
+
+`doctor` 按任务选择必需工具，默认必需 `cjc` / `cjpm`，其他缺失仅报告；版本探测仅执行 `cjc -v` / `cjpm -v`。最低版本摘要不是完整 TOML 解析或兼容性断言；命令缺失、探测失败和配置读取错误分别报告。
+
+`project_init` 与 `cjpm init` 完全不同，不生成仓颉源码或执行构建。省略根目录时优先发现 Git 根目录，非 Git 项目使用最近的 `cjpm.toml` 目录，再回退当前目录；指定根目录可用于 Git 仓库内的独立子项目。保留已有说明字节，追加有界标记块，拒绝符号链接与冲突；Git 工作树通过 Git 定位本地排除文件，不取消跟踪已有文件。I/O 失败时保留并报告可能的部分文件，不自动删除用户内容。
 
 ## 云端文档
 
@@ -199,7 +229,7 @@ python3 -I -B scripts/build_doc_catalog.py --source-dir /path/to/cangjie_docs --
 python3 -B -m unittest discover -v
 ```
 
-覆盖云端读取、全部目录数据、引用可达性、示例登记、SDK 超时日志、安装防覆盖，以及分发包解压后的独立运行。只执行技能自带的云端读取与缓存测试：
+覆盖云端读取、全部目录数据、十技能名称/可见性与引用可达性、示例登记、SDK 超时日志、doctor 只读发现与探测失败、AGENTS.md 幂等/保留原文/符号链接防护、Git 本地排除、整组安装防覆盖与中断恢复，以及分发包解压和安装后的独立运行。只执行技能自带的云端读取与缓存测试：
 
 ```bash
 python3 -B skills/cangjie/scripts/test_cloud_docs.py

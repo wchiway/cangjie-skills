@@ -11,8 +11,10 @@ OpenAI product. No endorsement is implied.
 - Adaptation and original additions: Copyright (c) 2026 Cangjie Skills contributors.
 
 Changes include condensed and reorganized documentation, extracted chapter
-metadata, combined and adjusted examples, SDK validation, and retrieval tools.
-The original repository and its images are not bundled.
+metadata, combined and adjusted examples, SDK validation, retrieval tools, and
+four visible entry skills with six internal tool/project skills. The original
+repository and its images are not bundled. Shared resources remain in cangjie/;
+redistribute and install the full sibling skill bundle, not an internal skill alone.
 
 API navigation additionally records links from the official standard-library
 index at https://docs.cangjie-lang.cn/docs/1.0.0/libs/std/std_module_overview.html,
@@ -22,7 +24,7 @@ API pages, a new audited repository snapshot, or a claim of SDK compatibility.
 Documentation, instructions, metadata, assets, catalog data, and Cangjie
 examples/tests are CC BY 4.0. Original Python scripts are MIT. Both full license
 texts and the upstream attribution are in [LICENSE](LICENSE). Keep this notice
-and LICENSE when copying or redistributing the standalone skill.
+and LICENSE when copying or redistributing the complete skill bundle.
 
 Remote documents, SDKs, and libraries retain their original licenses. This
 project does not grant rights to third-party trademarks, SDKs, or libraries.

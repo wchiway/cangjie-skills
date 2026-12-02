@@ -35,7 +35,7 @@ class RepositoryTests(unittest.TestCase):
                     self.assertGreaterEqual(row["lines"], 0)
 
     def test_relative_links_exist_and_references_are_reachable(self):
-        documents = [ROOT / "README.md", SKILL / "SKILL.md", SKILL / "NOTICE.md", *sorted((SKILL / "references").glob("*.md"))]
+        documents = [ROOT / "README.md", *sorted((ROOT / "skills").rglob("*.md"))]
         graph = {}
         for document in documents:
             targets = []
@@ -52,7 +52,8 @@ class RepositoryTests(unittest.TestCase):
             if document not in visited:
                 visited.add(document)
                 pending.extend(graph.get(document, []))
-        self.assertTrue(set((SKILL / "references").glob("*.md")) <= visited)
+        references = {path.resolve() for path in (ROOT / "skills").rglob("references/*.md")}
+        self.assertTrue(references <= visited, f"Unreachable references: {references - visited}")
 
     def test_cited_document_files_exist_in_catalog(self):
         paths = {row["path"] for row in cloud_docs.load_catalog()}

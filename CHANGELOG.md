@@ -14,6 +14,12 @@
 
 ### Added
 
+- Four visible Cangjie entry skills and six non-user-invocable internal skills;
+  the main entry initializes local project guidance and routes session tasks.
+- Read-only five-tool doctor with bounded optional compiler/manager version
+  probes, and append-only AGENTS.md initialization with Git-local excludes.
+- Version-labelled cjc/cjpm/cjdb/cjfmt/cjlint usage guides, full ten-skill
+  installation and reproducible bundle packaging with sibling-path support.
 - Two complete collection/resource task recipes verified on SDK 1.0.5 / CJNative /
   Linux x86_64; report counts from actual examples, commands and test XML.
 - Chapter reads from actual Markdown, duplicate-heading selection, JSON results,

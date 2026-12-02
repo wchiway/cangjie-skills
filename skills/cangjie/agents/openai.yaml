@@ -4,7 +4,7 @@ interface:
   icon_small: "./assets/cangjie-mark.svg"
   icon_large: "./assets/cangjie-mark.svg"
   brand_color: "#14665B"
-  default_prompt: "使用 $cangjie，先核对项目 SDK 与相关官方文档，再协助我编写、排查或测试仓颉代码。"
+  default_prompt: "使用 $cangjie，先安全初始化项目 AGENTS.md 技能说明并进入仓颉编程助手模式，再按任务自动加载相关技能，核对 SDK 与官方文档，协助我编写、排查或测试仓颉代码。"
 
 policy:
   allow_implicit_invocation: true

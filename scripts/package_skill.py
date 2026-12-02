@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a deterministic standalone skill ZIP with license and checksum.
+"""Build a deterministic ten-skill bundle ZIP with shared resources and checksum.
 
 Publication uses two file replacements, not an atomic two-file transaction. A lock
 serializes cooperating packagers; readers must wait for it to disappear. Caught
@@ -16,11 +16,24 @@ import sys
 import tempfile
 import zipfile
 
-from skill_files import payload_files
+from skill_files import SKILL_NAMES, bundle_payload_files, reject_symlink_path
+
+
+def validate_output(output):
+    """Run the same read-only destination checks for packaging and dry runs."""
+    reject_symlink_path(output)
+    lock = output / ".cangjie-package.lock"
+    if lock.exists() or lock.is_symlink():
+        raise FileExistsError(f"Existing publication lock; inspect any in-progress or interrupted package before retrying: {lock}")
+    for target in (output / "cangjie-skill.zip", output / "SHA256SUMS"):
+        if target.is_symlink() or (target.exists() and not target.is_file()):
+            raise ValueError(f"Artifact target must be a regular file or absent: {target}")
 
 
 def package(output):
-    files = payload_files()
+    files = bundle_payload_files()
+    output = Path(output).expanduser().absolute()
+    validate_output(output)
     output.mkdir(parents=True, exist_ok=True)
     lock = output / ".cangjie-package.lock"
     try:
@@ -37,10 +50,11 @@ def package(output):
         temporary_checksum = staging / checksum.name
         with zipfile.ZipFile(temporary_archive, "w", compression=zipfile.ZIP_DEFLATED) as stream:
             for source, relative in files:
-                entry = zipfile.ZipInfo(f"cangjie/{relative.as_posix()}", date_time=(2026, 1, 1, 0, 0, 0))
+                entry = zipfile.ZipInfo(f"skills/{relative.as_posix()}", date_time=(2026, 1, 1, 0, 0, 0))
                 entry.create_system = 3
                 entry.external_attr = 0o100644 << 16
                 entry.compress_type = zipfile.ZIP_DEFLATED
+                reject_symlink_path(source)
                 stream.writestr(entry, source.read_bytes())
         temporary_checksum.write_text(
             f"{hashlib.sha256(temporary_archive.read_bytes()).hexdigest()}  {archive.name}\n", encoding="utf-8",
@@ -95,12 +109,21 @@ def package(output):
     return archive
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("dist"), help="Generated artifact directory (default: dist)")
-    args = parser.parse_args()
+    parser.add_argument("--dry-run", action="store_true", help="Validate and list bundle contents without writing anything")
+    args = parser.parse_args(argv)
+    args.output = args.output.expanduser().absolute()
     try:
-        print(package(args.output))
+        if args.dry_run:
+            files = bundle_payload_files()
+            validate_output(args.output)
+            print(f"Would package {len(files)} files across {len(SKILL_NAMES)} skills to {args.output / 'cangjie-skill.zip'}")
+            for name in SKILL_NAMES:
+                print(f"  skills/{name}/")
+        else:
+            print(package(args.output))
     except (OSError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
