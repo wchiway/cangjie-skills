@@ -148,12 +148,13 @@ class NavigationTests(unittest.TestCase):
 
     def test_next_json_page_preserves_repository_catalog_and_format(self):
         manifest = {"repository": "runtime", "ref": "b" * 40, "files": [self.row]}
+        catalog = str(Path(self.temp.name).resolve() / "catalog.json")
         with patch.object(docs, "load_manifest", return_value=manifest):
             with patch.object(docs, "download", return_value=self.body):
-                code, out, _ = self.run_cli("--repository", "runtime", "--catalog", "/catalog.json", "read", self.path, "--end", "2", "--json")
+                code, out, _ = self.run_cli("--repository", "runtime", "--catalog", catalog, "read", self.path, "--end", "2", "--json")
         self.assertEqual(code, 0)
         command = json.loads(out)["next_command"]
-        for flag in ("--repository", "runtime", "--catalog", "/catalog.json", "--json"):
+        for flag in ("--repository", "runtime", "--catalog", catalog, "--json"):
             self.assertIn(flag, command)
 
     def test_api_navigation_is_offline_and_version_labelled(self):

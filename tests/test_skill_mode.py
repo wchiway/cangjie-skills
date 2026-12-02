@@ -195,10 +195,131 @@ class ProjectInitTests(unittest.TestCase):
             (nested.parent / "cjpm.toml").unlink()
             self.assertEqual(project_init.find_project_root(nested), nested)
 
-    def init_git(self):
+    def init_git(self, *arguments):
         if not shutil.which("git"):
             self.skipTest("Git unavailable")
-        subprocess.run(["git", "init", str(self.root)], check=True, capture_output=True)
+        subprocess.run(["git", "init", *arguments, str(self.root)], check=True, capture_output=True)
+
+    def test_empty_template_creates_info_only_when_applying(self):
+        self.init_git("--template=")
+        info = self.root / ".git/info"
+        before = set(self.root.rglob("*"))
+        self.assertFalse(info.exists())
+        preview = project_init.initialize(self.root, dry_run=True)
+        self.assertEqual(preview["exclude"]["status"], "added")
+        self.assertEqual(set(self.root.rglob("*")), before)
+        first = project_init.initialize(self.root)
+        self.assertEqual(first["status"], "created")
+        self.assertEqual((info / "exclude").read_bytes(), b"/AGENTS.md\n")
+        second = project_init.initialize(self.root)
+        self.assertEqual(second["status"], "unchanged")
+        self.assertEqual(second["exclude"]["status"], "unchanged")
+        self.assertEqual((info / "exclude").read_bytes(), b"/AGENTS.md\n")
+        ignored = subprocess.run(["git", "-C", str(self.root), "check-ignore", "AGENTS.md"], capture_output=True)
+        self.assertEqual(ignored.returncode, 0)
+
+    def test_empty_template_worktree_uses_missing_shared_info(self):
+        self.init_git("--template=")
+        worktree = self.root / "linked worktree"
+        # An unborn worktree needs no commit or Git identity in the test repository.
+        subprocess.run(
+            ["git", "-C", str(self.root), "worktree", "add", "--orphan", "-b", "fixture", str(worktree)],
+            check=True, capture_output=True,
+        )
+        self.assertTrue((worktree / ".git").is_file())
+        common_info = self.root / ".git/info"
+        self.assertFalse(common_info.exists())
+        before = set(self.root.rglob("*"))
+        project_init.initialize(worktree, dry_run=True)
+        self.assertEqual(set(self.root.rglob("*")), before)
+        result = project_init.initialize(worktree)
+        self.assertEqual(result["exclude"]["status"], "added")
+        self.assertEqual((common_info / "exclude").read_bytes(), b"/AGENTS.md\n")
+        self.assertEqual((worktree / "AGENTS.md").read_bytes(), project_init.GUIDE.encode("utf-8"))
+        self.assertFalse((self.root / "AGENTS.md").exists())
+        self.assertEqual(list((self.root / ".git/worktrees").glob("*/info")), [])
+        self.assertEqual(project_init.initialize(worktree)["exclude"]["status"], "unchanged")
+        ignored = subprocess.run(["git", "-C", str(worktree), "check-ignore", "AGENTS.md"], capture_output=True)
+        self.assertEqual(ignored.returncode, 0)
+
+    def test_exclude_rejects_a_non_directory_info_parent(self):
+        self.init_git("--template=")
+        info = self.root / ".git/info"
+        info.write_bytes(b"existing user data")
+        for dry_run in (True, False):
+            with self.subTest(dry_run=dry_run), self.assertRaises((OSError, ValueError)):
+                project_init.initialize(self.root, dry_run=dry_run)
+            self.assertEqual(info.read_bytes(), b"existing user data")
+            self.assertFalse((self.root / "AGENTS.md").exists())
+
+    def test_exclude_rejects_a_symlink_info_parent(self):
+        self.init_git("--template=")
+        info = self.root / ".git/info"
+        outside = self.root / "outside"
+        outside.mkdir()
+        (outside / "exclude").write_bytes(b"existing outside exclusions\n")
+        try:
+            info.symlink_to(outside, target_is_directory=True)
+        except OSError as error:
+            self.skipTest(f"Symlink creation not permitted: {error}")
+        for dry_run in (True, False):
+            with self.subTest(dry_run=dry_run), self.assertRaises((OSError, ValueError)):
+                project_init.initialize(self.root, dry_run=dry_run)
+            self.assertEqual((outside / "exclude").read_bytes(), b"existing outside exclusions\n")
+            self.assertFalse((self.root / "AGENTS.md").exists())
+
+    def test_info_creation_preserves_a_concurrent_entry(self):
+        self.init_git("--template=")
+        info = self.root / ".git/info"
+        mkdir = Path.mkdir
+
+        def create_concurrent_file(path, *arguments, **kwargs):
+            if path == info:
+                path.write_bytes(b"concurrent user data")
+            return mkdir(path, *arguments, **kwargs)
+
+        with mock.patch.object(Path, "mkdir", create_concurrent_file):
+            with self.assertRaises(FileExistsError):
+                project_init.initialize(self.root)
+        self.assertEqual(info.read_bytes(), b"concurrent user data")
+        self.assertFalse((self.root / "AGENTS.md").exists())
+
+    def test_new_info_directory_replacement_blocks_exclude_append(self):
+        self.init_git("--template=")
+        info = self.root / ".git/info"
+        moved = self.root / "original-info"
+        append = project_init.append_checked
+
+        def replace_info(path, *arguments, **kwargs):
+            if path == info / "exclude":
+                info.rename(moved)
+                info.mkdir()
+                (info / "user.txt").write_bytes(b"concurrent user data")
+            return append(path, *arguments, **kwargs)
+
+        with mock.patch.object(project_init, "append_checked", side_effect=replace_info):
+            with self.assertRaisesRegex(ValueError, "Parent directory changed"):
+                project_init.initialize(self.root)
+        self.assertEqual(list(moved.iterdir()), [])
+        self.assertEqual({path.name for path in info.iterdir()}, {"user.txt"})
+        self.assertEqual((info / "user.txt").read_bytes(), b"concurrent user data")
+        self.assertFalse((self.root / "AGENTS.md").exists())
+
+    def test_new_exclude_preserves_a_concurrent_file(self):
+        self.init_git("--template=")
+        exclude = self.root / ".git/info/exclude"
+        append = project_init.append_checked
+
+        def create_concurrent_exclude(path, *arguments, **kwargs):
+            if path == exclude:
+                path.write_bytes(b"concurrent user exclusions\n")
+            return append(path, *arguments, **kwargs)
+
+        with mock.patch.object(project_init, "append_checked", side_effect=create_concurrent_exclude):
+            with self.assertRaises(FileExistsError):
+                project_init.initialize(self.root)
+        self.assertEqual(exclude.read_bytes(), b"concurrent user exclusions\n")
+        self.assertFalse((self.root / "AGENTS.md").exists())
 
     def test_git_excludes_exact_path_and_is_idempotent(self):
         self.init_git()
@@ -393,7 +514,8 @@ class UpdateCliSmokeTests(unittest.TestCase):
             primary = installed / "cangjie"
             primary.mkdir(parents=True)
             legacy = "---\nname: cangjie\ndescription: Legacy Cangjie installation\n---\n\n# Old installed guide\n"
-            (primary / "SKILL.md").write_text(legacy, encoding="utf-8")
+            legacy_bytes = legacy.replace("\n", "\r\n").encode("utf-8")
+            (primary / "SKILL.md").write_bytes(legacy_bytes)
             shutil.copyfile(ROOT / "LICENSE", primary / "LICENSE")
             shutil.copyfile(ROOT / "skills/cangjie/NOTICE.md", primary / "NOTICE.md")
             notes = primary / "references/local-notes.md"
@@ -422,7 +544,7 @@ class UpdateCliSmokeTests(unittest.TestCase):
             self.assertEqual(notes.read_bytes(), b"local notes: preserve exactly\n")
             self.assertEqual({path.name for path in installed.iterdir() if path.is_dir()}, VISIBLE | INTERNAL)
             saved_guides = list(backup.rglob("SKILL.md"))
-            self.assertTrue(any(path.read_bytes() == legacy.encode("utf-8") for path in saved_guides))
+            self.assertTrue(any(path.read_bytes() == legacy_bytes for path in saved_guides))
             repeated = run()
             self.assertEqual(repeated.returncode, 0, repeated.stderr.decode(errors="replace"))
             modified = expected + b"\nLocal managed-file edit\n"

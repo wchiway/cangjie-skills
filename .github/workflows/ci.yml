@@ -22,7 +22,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-15-intel]
+        # Ubuntu 26.04 has no setup-python build for the supported Python 3.9.
+        os: [ubuntu-24.04, windows-latest, macos-15-intel]
         python: ['3.9', '3.14']
     env:
       PYTHONDONTWRITEBYTECODE: '1'
@@ -81,4 +82,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
-        run: gh release create "$RELEASE_TAG" dist/cangjie-skill.zip dist/SHA256SUMS --verify-tag --title "$RELEASE_TAG" --generate-notes
+        run: gh release create "$RELEASE_TAG" dist/cangjie-skill.zip dist/SHA256SUMS --verify-tag --title "$RELEASE_TAG" --notes-file "docs/releases/$RELEASE_TAG.md"

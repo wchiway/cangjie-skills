@@ -23,7 +23,9 @@ class InstallUpdateTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
-        self.base = Path(self.temporary.name)
+        # Canonicalize only the trusted fixture root: macOS /var and Windows
+        # short temp paths otherwise differ from the update planner's paths.
+        self.base = Path(self.temporary.name).resolve()
         self.source = self.base / "source"
         self.parent = self.base / "installed/skills"
         self.target = self.parent / "cangjie"

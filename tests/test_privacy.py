@@ -53,9 +53,10 @@ class PublicationPrivacyTests(unittest.TestCase):
             result = self.run_git("init", "--template=", ".", cwd=directory)
             self.assertEqual(result.returncode, 0, result.stderr)
             shutil.copyfile(ROOT / ".gitignore", directory / ".gitignore")
-            result = self.run_git("check-ignore", "--stdin", cwd=directory, input_text="\n".join(sorted(paths)) + "\n")
+            # NUL delimiters avoid text-mode CRLF translation on Windows.
+            result = self.run_git("check-ignore", "-z", "--stdin", cwd=directory, input_text="\0".join(sorted(paths)) + "\0")
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(set(result.stdout.splitlines()), paths)
+            self.assertEqual(set(result.stdout.rstrip("\0").split("\0")), paths)
             result = self.run_git("check-ignore", "--", ".env.example", cwd=directory)
             self.assertEqual(result.returncode, 1)
 

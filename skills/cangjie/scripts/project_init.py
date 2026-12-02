@@ -45,8 +45,27 @@ def find_project_root(start=None):
 
 def _check_parents(path):
     for parent in path.parents:
-        if parent.is_symlink():
-            raise ValueError(f"Refusing symlink parent: {parent}")
+        try:
+            info = parent.lstat()
+        except FileNotFoundError:
+            continue
+        reparse = getattr(info, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
+        if stat.S_ISLNK(info.st_mode) or reparse:
+            raise ValueError(f"Refusing symlink or reparse-point parent: {parent}")
+        if not stat.S_ISDIR(info.st_mode):
+            raise ValueError(f"Not a directory: {parent}")
+
+
+def _prepare_exclude_parent(path):
+    """Create only Git's missing info directory, without recursive mkdir or merging."""
+    _check_parents(path)
+    try:
+        info = path.parent.lstat()
+    except FileNotFoundError:
+        path.parent.mkdir()  # Fail exclusively if another entry appears first.
+        info = path.parent.lstat()
+    _check_parents(path)
+    return info
 
 
 def _identity(info):
@@ -87,9 +106,16 @@ def read_regular(path):
     return raw, before
 
 
-def append_checked(path, addition, snapshot=None):
+def append_checked(path, addition, snapshot=None, *, parent_snapshot=None):
     """Create exclusively or append only if the inspected file is unchanged."""
-    _check_parents(path)
+    def check_parent():
+        _check_parents(path)
+        if parent_snapshot is not None:
+            current = path.parent.lstat()
+            if (current.st_dev, current.st_ino) != (parent_snapshot.st_dev, parent_snapshot.st_ino):
+                raise ValueError(f"Parent directory changed before append: {path.parent}")
+
+    check_parent()
     flags = os.O_WRONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     if snapshot is None:
         flags |= os.O_CREAT | os.O_EXCL
@@ -100,6 +126,7 @@ def append_checked(path, addition, snapshot=None):
         flags |= os.O_APPEND
     descriptor = os.open(str(path), flags, 0o644)
     with os.fdopen(descriptor, "ab") as stream:
+        check_parent()
         info = os.fstat(stream.fileno())
         if not stat.S_ISREG(info.st_mode) or (snapshot is not None and not _opened_file_matches(path, info, snapshot)):
             raise ValueError(f"File changed while opening for append: {path}")
@@ -180,7 +207,8 @@ def initialize(root=None, dry_run=False):
     exclude, pending = git_exclude_plan(root)
     if not dry_run:
         if pending is not None:
-            append_checked(*pending)
+            parent_snapshot = _prepare_exclude_parent(pending[0])
+            append_checked(*pending, parent_snapshot=parent_snapshot)
         if addition:
             append_checked(agents, addition, info)
     return {"project_root": str(root), "agents": str(agents), "status": status, "dry_run": dry_run, "exclude": exclude}

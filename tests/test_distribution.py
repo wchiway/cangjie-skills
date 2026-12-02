@@ -18,6 +18,8 @@ from skill_files import SKILL_NAMES, bundle_payload_files, payload_files
 
 
 class DistributionTests(unittest.TestCase):
+    # Resolve trusted temp roots before constructing payload and destination paths;
+    # links introduced below those roots must still exercise the rejection checks.
     def make_bundle(self, source):
         for name in SKILL_NAMES:
             skill = source / name
@@ -49,7 +51,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_bundle_requires_each_skill_and_excludes_unrelated_skills(self):
         with tempfile.TemporaryDirectory() as directory:
-            source = self.make_bundle(Path(directory) / "source")
+            source = self.make_bundle(Path(directory).resolve() / "source")
             unrelated = source / "unrelated"
             unrelated.mkdir()
             (unrelated / "SKILL.md").write_text("private")
@@ -62,7 +64,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_bundle_requires_license_and_notice_in_every_skill(self):
         with tempfile.TemporaryDirectory() as directory:
-            source = self.make_bundle(Path(directory) / "source")
+            source = self.make_bundle(Path(directory).resolve() / "source")
             for name in SKILL_NAMES:
                 for filename in ("LICENSE", "NOTICE.md"):
                     with self.subTest(skill=name, filename=filename):
@@ -75,7 +77,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_bundle_rejects_symlink_skill_root_and_source_parent(self):
         with tempfile.TemporaryDirectory() as directory:
-            base = Path(directory)
+            base = Path(directory).resolve()
             source = self.make_bundle(base / "source")
             sibling = source / "cangjie-docs"
             moved = base / "moved"
@@ -92,7 +94,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_bundle_rejects_nested_symlinks(self):
         with tempfile.TemporaryDirectory() as directory:
-            source = self.make_bundle(Path(directory) / "source")
+            source = self.make_bundle(Path(directory).resolve() / "source")
             link = source / "cangjie-docs/references"
             self.symlink(link, source / "cangjie/references", directory=True)
             with self.assertRaisesRegex(ValueError, "symbolic links"):
@@ -100,7 +102,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_existing_sibling_aborts_before_installing_any_skill(self):
         with tempfile.TemporaryDirectory() as directory:
-            parent = Path(directory) / "skills"
+            parent = Path(directory).resolve() / "skills"
             existing = parent / "cangjie-cjlint"
             existing.mkdir(parents=True)
             (existing / "user.txt").write_text("keep")
@@ -113,7 +115,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_install_rejects_symlink_sibling_and_parent(self):
         with tempfile.TemporaryDirectory() as directory:
-            base = Path(directory)
+            base = Path(directory).resolve()
             real = base / "real"
             real.mkdir()
             alias = base / "alias"
@@ -133,7 +135,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_late_sibling_failure_rolls_back_whole_bundle(self):
         with tempfile.TemporaryDirectory() as directory:
-            parent = Path(directory) / "skills"
+            parent = Path(directory).resolve() / "skills"
             copy = install_skill.shutil.copyfileobj
 
             def fail_last(source, destination):
@@ -149,7 +151,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_keyboard_interrupt_rolls_back_whole_bundle(self):
         with tempfile.TemporaryDirectory() as directory:
-            parent = Path(directory) / "skills"
+            parent = Path(directory).resolve() / "skills"
             with patch.object(install_skill.shutil, "copyfileobj", side_effect=KeyboardInterrupt("interrupted")):
                 with self.assertRaises(KeyboardInterrupt):
                     install_skill.install(parent / "cangjie")
@@ -157,7 +159,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_failed_install_preserves_foreign_file_in_other_sibling(self):
         with tempfile.TemporaryDirectory() as directory:
-            parent = Path(directory) / "skills"
+            parent = Path(directory).resolve() / "skills"
             foreign = parent / "cangjie-docs/user.txt"
 
             def fail_copy(source, destination):
@@ -172,7 +174,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_skills_directory_and_legacy_primary_destination(self):
         with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()) as output:
-            base = Path(directory)
+            base = Path(directory).resolve()
             parent = base / "skills"
             self.assertEqual(install_skill.main(["--skills-dir", str(parent), "--dry-run"]), 0)
             self.assertFalse(parent.exists())
@@ -191,13 +193,13 @@ class DistributionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             for name in ("cangjie-docs", "renamed"):
                 with self.assertRaisesRegex(ValueError, "must be named cangjie"):
-                    install_skill.install(Path(directory) / name)
-            self.assertEqual(list(Path(directory).iterdir()), [])
+                    install_skill.install(Path(directory).resolve() / name)
+            self.assertEqual(list(Path(directory).resolve().iterdir()), [])
 
     @unittest.skipIf(sys.platform == "win32", "Windows cannot rename a skill containing an open payload file")
     def test_install_preserves_replaced_root_and_does_not_follow_its_symlink(self):
         with tempfile.TemporaryDirectory() as directory:
-            base = Path(directory)
+            base = Path(directory).resolve()
             target = base / "skills/cangjie"
             moved = base / "moved"
             outside = base / "outside"
@@ -226,7 +228,7 @@ class DistributionTests(unittest.TestCase):
     @unittest.skipIf(sys.platform == "win32", "Windows cannot rename a directory containing an open payload file")
     def test_install_preserves_replaced_nested_directory(self):
         with tempfile.TemporaryDirectory() as directory:
-            base = Path(directory)
+            base = Path(directory).resolve()
             target = base / "skills/cangjie"
             moved = base / "moved"
             outside = base / "outside"
@@ -254,7 +256,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_package_dry_run_is_read_only_and_lists_all_skills(self):
         with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()) as output:
-            target = Path(directory) / "missing/output"
+            target = Path(directory).resolve() / "missing/output"
             self.assertEqual(package_skill.main(["--output", str(target), "--dry-run"]), 0)
             self.assertFalse(target.exists())
             for name in SKILL_NAMES:
@@ -266,7 +268,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_package_rejects_symlink_output_directory(self):
         with tempfile.TemporaryDirectory() as directory:
-            base = Path(directory)
+            base = Path(directory).resolve()
             real = base / "real"
             real.mkdir()
             alias = base / "alias"
@@ -277,7 +279,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_public_navigation_json_is_required_but_other_json_is_excluded(self):
         with tempfile.TemporaryDirectory() as directory:
-            source = Path(directory)
+            source = Path(directory).resolve()
             for name in ("SKILL.md", "LICENSE", "NOTICE.md"):
                 (source / name).write_text("fixture", encoding="utf-8")
             references = source / "references"
@@ -294,7 +296,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_failed_install_removes_only_its_partial_files_and_can_retry(self):
         with tempfile.TemporaryDirectory() as directory:
-            target = Path(directory) / "skills/cangjie"
+            target = Path(directory).resolve() / "skills/cangjie"
             copy = install_skill.shutil.copyfileobj
             calls = 0
 
@@ -314,7 +316,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_failed_install_reports_cleanup_failure(self):
         with tempfile.TemporaryDirectory() as directory:
-            target = Path(directory) / "cangjie"
+            target = Path(directory).resolve() / "cangjie"
             rmdir = Path.rmdir
 
             def fail_cleanup(path):
@@ -331,7 +333,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_failed_install_preserves_concurrently_added_files(self):
         with tempfile.TemporaryDirectory() as directory:
-            target = Path(directory) / "cangjie"
+            target = Path(directory).resolve() / "cangjie"
 
             def fail_copy(source, destination):
                 (target / "user.txt").write_text("keep", encoding="utf-8")
@@ -346,7 +348,7 @@ class DistributionTests(unittest.TestCase):
     @unittest.skipIf(sys.platform == "win32", "Windows cannot replace a payload file while it is open")
     def test_failed_install_preserves_replaced_payload_file(self):
         with tempfile.TemporaryDirectory() as directory:
-            target = Path(directory) / "cangjie"
+            target = Path(directory).resolve() / "cangjie"
             replaced = []
 
             def replace_copy(source, destination):
@@ -363,7 +365,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_package_rejects_symlink_artifact_targets(self):
         with tempfile.TemporaryDirectory() as directory:
-            output = Path(directory)
+            output = Path(directory).resolve()
             referent = output / "user-file"
             referent.write_text("keep")
             for name in ("cangjie-skill.zip", "SHA256SUMS"):
@@ -383,7 +385,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_package_cli_reports_existing_lock_without_traceback(self):
         with tempfile.TemporaryDirectory() as directory:
-            output = Path(directory)
+            output = Path(directory).resolve()
             (output / ".cangjie-package.lock").mkdir()
             result = subprocess.run(
                 [sys.executable, "-B", str(ROOT / "scripts/package_skill.py"), "--output", str(output)],
@@ -395,7 +397,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_install_rejects_existing_and_dangling_symlinks(self):
         with tempfile.TemporaryDirectory() as directory:
-            base = Path(directory)
+            base = Path(directory).resolve()
             existing = base / "existing"
             existing.mkdir()
             (existing / "user.txt").write_text("keep")
@@ -426,7 +428,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_failed_zip_build_preserves_previous_artifacts(self):
         with tempfile.TemporaryDirectory() as directory:
-            output = Path(directory)
+            output = Path(directory).resolve()
             old = self.old_artifacts(output)
             missing = output / "missing-source"
             with patch.object(package_skill, "bundle_payload_files", return_value=[(missing, Path("cangjie/SKILL.md"))]):
@@ -436,7 +438,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_failed_checksum_build_preserves_previous_artifacts(self):
         with tempfile.TemporaryDirectory() as directory:
-            output = Path(directory)
+            output = Path(directory).resolve()
             old = self.old_artifacts(output)
             with patch.object(Path, "write_text", side_effect=PermissionError("checksum write failed")):
                 with self.assertRaisesRegex(OSError, "checksum write failed"):
@@ -445,7 +447,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_failed_first_publish_preserves_previous_artifacts(self):
         with tempfile.TemporaryDirectory() as directory:
-            output = Path(directory)
+            output = Path(directory).resolve()
             old = self.old_artifacts(output)
             with patch.object(Path, "replace", side_effect=PermissionError("publish failed")):
                 with self.assertRaisesRegex(OSError, "publish failed"):
@@ -456,7 +458,7 @@ class DistributionTests(unittest.TestCase):
         names = ("cangjie-skill.zip", "SHA256SUMS")
         for previous in ((), names[:1], names[1:], names):
             with self.subTest(previous=previous), tempfile.TemporaryDirectory() as directory:
-                output = Path(directory)
+                output = Path(directory).resolve()
                 old = self.old_artifacts(output, previous)
                 replace = Path.replace
 
@@ -473,7 +475,7 @@ class DistributionTests(unittest.TestCase):
     def test_interrupt_immediately_after_replacement_restores_previous_pair(self):
         for name in ("cangjie-skill.zip", "SHA256SUMS"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
-                output = Path(directory)
+                output = Path(directory).resolve()
                 old = self.old_artifacts(output)
                 replace = Path.replace
 
@@ -490,7 +492,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_failed_rollback_reports_and_retains_recovery_files(self):
         with tempfile.TemporaryDirectory() as directory:
-            output = Path(directory)
+            output = Path(directory).resolve()
             old = self.old_artifacts(output)
             replace = Path.replace
 
@@ -510,7 +512,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_existing_publication_lock_is_not_removed(self):
         with tempfile.TemporaryDirectory() as directory:
-            output = Path(directory)
+            output = Path(directory).resolve()
             old = self.old_artifacts(output)
             lock = output / ".cangjie-package.lock"
             lock.mkdir()
@@ -523,7 +525,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_install_is_complete_and_never_overwrites(self):
         with tempfile.TemporaryDirectory() as directory:
-            target = Path(directory) / "skills/cangjie"
+            target = Path(directory).resolve() / "skills/cangjie"
             self.assertGreater(install_skill.install(target), 10)
             for source, relative in bundle_payload_files():
                 self.assertEqual(source.read_bytes(), (target.parent / relative).read_bytes())
@@ -536,20 +538,20 @@ class DistributionTests(unittest.TestCase):
 
     def test_dry_run_and_assistant_locations(self):
         with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
-            project = Path(directory)
+            project = Path(directory).resolve()
             for assistant, location in install_skill.LOCATIONS.items():
-                self.assertEqual(install_skill.main(["--assistant", assistant, "--project", directory, "--dry-run"]), 0)
+                self.assertEqual(install_skill.main(["--assistant", assistant, "--project", str(project), "--dry-run"]), 0)
                 self.assertFalse((project / location).exists())
-            self.assertEqual(install_skill.main(["--assistant", "claude", "--project", directory]), 0)
+            self.assertEqual(install_skill.main(["--assistant", "claude", "--project", str(project)]), 0)
             self.assertTrue((project / ".claude/skills/cangjie/LICENSE").is_file())
 
     def test_existing_destination_is_reported(self):
         with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(install_skill.main(["--destination", directory]), 1)
+            self.assertEqual(install_skill.main(["--destination", str(Path(directory).resolve())]), 1)
 
     def test_archive_is_reproducible_and_self_contained(self):
         with tempfile.TemporaryDirectory() as directory:
-            output = Path(directory)
+            output = Path(directory).resolve()
             archive = package_skill.package(output)
             original = archive.read_bytes()
             package_skill.package(output)
