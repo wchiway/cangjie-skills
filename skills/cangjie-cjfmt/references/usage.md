@@ -2,12 +2,12 @@
 
 ## 版本与证据
 
-- 本机只读核验：2026-12-02，Linux x86_64，`cjfmt -v` 显示 1.0.5；`cjfmt -h` 确认文件/目录输入、输出、配置和行范围参数。本次没有实际格式化或覆盖源码，配置效果仍需在目标项目验证。
+- 实际验证：2026-12-02，Linux x86_64（WSL2），CJNative SDK 1.0.5；`cjfmt -v` 显示 1.0.5，`cjfmt -h` 确认下文参数。独立临时目录中已验证默认输出、显式两空格配置、`-l 3:5` 行范围和源文件保留，三个格式化命令均返回 0；可复现样例见下文。
 
 - 用户提供的 [1.0.5 cjfmt 官网入口](https://cangjie-lang.cn/docs?url=%2F1.0.5%2Ftools%2Fsource_zh_cn%2Fcmd-tools%2Fcjfmt_manual.html) 本次抽取只获得导航外壳；已核对 [1.0.5 直达正文](https://docs.cangjie-lang.cn/docs/1.0.5/tools/source_zh_cn/cmd-tools/cjfmt_manual.html)。
 - 补充通过共用脚本读取并校验 `cangjie_docs` 固定提交 `169f052c0517299bdab66723eab870552883b0e9` 中 `docs/tools/source_zh_cn/cmd-tools/cjfmt_manual.md` 的使用/配置章节。快照不是 SDK 版本声明。
 - CLI 在线补查先 Context7；未收录目标版本或未返回格式化原文时，使用官方版本页面。实际执行前以 `cjfmt -v`、`cjfmt -h` 核对安装版本，不猜新选项。
-- 共用 [工具链](../../cangjie/references/toolchain.md) 和 [文档导航](../../cangjie/references/docs-map.md)。
+- 共用 [工具链](../../cangjie/references/toolchain.md)、[文档导航](../../cangjie/references/docs-map.md) 和 [工具流程验收](../../cangjie/references/tool-validation.md)。
 
 ## 默认流程：先输出，再比较
 
@@ -81,6 +81,46 @@ multipleLineMethodChainOverLineLength = true
 工具可能调整空白、注释对齐或修饰符顺序，但格式化不等于语义验证。保留版权、注释、敏感信息屏蔽规则与代码意图；审查输出是否意外移除内容。大范围规则调整是独立任务，不与小修复混合。
 
 实际运行后验证退出码、预期输出确实存在、原文件是否按计划保持或改变，以及最终 `git diff` 的范围。根据变更性质运行必要构建/测试，不能用格式化成功证明程序可编译。工具缺失交给 doctor，不自动安装。
+
+## 1.0.5 最小流程实测
+
+以下是在独立新临时目录运行的小样例，不是对业务仓库执行格式化。将下列八行保存为 `input.cj`，保留未格式化空白：
+
+```cangjie
+main() {
+let first=1
+if(first>0){
+println(first)
+}
+let second=2
+println(second)
+}
+```
+
+将上文完整六键配置另存为 `two.toml`，仅把 `indentWidth` 改为 `2`。在该临时目录运行，输出文件均使用新位置；`timeout` 是本次 Linux 验证的外部时间限制，不是 cjfmt 参数：
+
+```bash
+cp input.cj input.cj.before
+timeout 15s cjfmt -f input.cj -o default.cj
+timeout 15s cjfmt -f input.cj -o two.cj -c two.toml
+timeout 15s cjfmt -f input.cj -o range.cj -c two.toml -l 3:5
+cmp input.cj input.cj.before
+```
+
+实测三个格式化进程均返回 `0`，原文件逐字节不变。默认 SDK 配置生成四空格缩进；显式配置生成两空格缩进。`range.cj` 只改第 3–5 行，得到以下完整输出，范围外仍保留原空白：
+
+```cangjie
+main() {
+let first=1
+  if (first > 0) {
+    println(first)
+  }
+let second=2
+println(second)
+}
+```
+
+该样例确认了输出文件、缩进配置和行范围行为；未实测目录递归、原地覆盖、配置失败回退、CRLF、方法链、宏或语法错误输入。不能把单文件样例扩展为这些边界已通过。
 
 ## 按篇取证
 

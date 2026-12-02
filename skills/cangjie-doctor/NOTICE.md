@@ -18,8 +18,8 @@ redistribute and install the full sibling skill bundle, not an internal skill al
 
 API navigation additionally records official standard-library 1.0.5 LTS links,
 with https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fcore%2Fcore_package_overview.html
-as the source entry. Six package overviews and representative API pages were
-checked on 2026-12-02. These are version-labelled navigation links, not copied
+as the source entry. Standard-library package overviews and representative API
+pages listed in api-map.json were checked on 2026-12-02. These are version-labelled navigation links, not copied
 API pages, a new audited repository snapshot, or a claim of SDK compatibility.
 
 Documentation, instructions, metadata, assets, catalog data, and Cangjie

@@ -3,7 +3,8 @@
   "checked_at": "2026-12-02",
   "documentation_release": "1.0.5 LTS",
   "provenance_url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fcore%2Fcore_package_overview.html",
-  "scope": "Version-labelled navigation links, not a complete signature index or SDK compatibility claim. Symbols select packages; api_url is a representative API category page, not every listed symbol's definition.",
+  "package_index_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/std_module_overview.html",
+  "scope": "Navigation for all 37 packages in the official 1.0.5 standard-library package list, not a complete signature index or SDK compatibility claim. Symbols select packages; api_url is a representative API category page, not every listed symbol's definition.",
   "entries": [
     {
       "package": "std.core",
@@ -14,12 +15,100 @@
       "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/core/core_package_api/core_package_structs.html"
     },
     {
+      "package": "std.argopt",
+      "symbols": ["parseArguments", "ParsedArguments", "ArgumentSpec"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fargopt%2Fargopt_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/argopt/argopt_package_api/argopt_package_function.html"
+    },
+    {
+      "package": "std.ast",
+      "symbols": ["Annotation", "CallExpr", "ClassDecl"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fast%2Fast_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/ast/ast_package_api/ast_package_classes.html"
+    },
+    {
+      "package": "std.binary",
+      "symbols": ["BigEndianOrder", "LittleEndianOrder", "SwapEndianOrder"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fbinary%2Fbinary_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/binary/binary_package_api/binary_package_interfaces.html"
+    },
+    {
       "package": "std.collection",
       "symbols": ["ArrayList", "HashMap", "HashSet"],
       "repository": "runtime",
       "documentation_version": "1.0.5",
       "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fcollection%2Fcollection_package_overview.html",
       "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/collection/collection_package_api/collection_package_class.html"
+    },
+    {
+      "package": "std.collection.concurrent",
+      "symbols": ["ArrayBlockingQueue", "ConcurrentHashMap", "ConcurrentLinkedQueue"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fcollection_concurrent%2Fcollection_concurrent_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/collection_concurrent/collection_concurrent_package_api/collection_concurrent_class.html"
+    },
+    {
+      "package": "std.console",
+      "symbols": ["Console", "ConsoleReader", "ConsoleWriter"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fconsole%2Fconsole_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/console/console_package_api/console_package_class.html"
+    },
+    {
+      "package": "std.convert",
+      "symbols": ["Formattable", "Parsable", "RadixConvertible"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fconvert%2Fconvert_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/convert/convert_package_api/convert_package_interfaces.html"
+    },
+    {
+      "package": "std.crypto.cipher",
+      "symbols": ["BlockCipher"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fcrypto%2Fcipher%2Fcipher_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/crypto/cipher/cipher_package_api/cipher_package_interfaces.html"
+    },
+    {
+      "package": "std.crypto.digest",
+      "symbols": ["Digest"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fcrypto%2Fdigest%2Fdigest_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/crypto/digest/digest_package_api/digest_package_interfaces.html"
+    },
+    {
+      "package": "std.database.sql",
+      "symbols": ["Connection", "Driver", "Statement"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fdatabase_sql%2Fdatabase_sql_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/database_sql/database_sql_package_api/database_sql_package_interfaces.html"
+    },
+    {
+      "package": "std.deriving",
+      "symbols": ["Derive", "DeriveExclude", "DeriveInclude"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fderiving%2Fderiving_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/deriving/deriving_package_api/deriving_package_macros.html"
+    },
+    {
+      "package": "std.env",
+      "symbols": ["getCommandLine", "getVariable", "getStdOut"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fenv%2Fenv_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/env/env_package_api/env_package_funcs.html"
     },
     {
       "package": "std.fs",
@@ -38,12 +127,100 @@
       "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/io/io_package_api/io_package_interfaces.html"
     },
     {
-      "package": "std.unittest",
-      "symbols": ["TestGroup", "TestSuite", "UnitTestCase"],
+      "package": "std.math",
+      "symbols": ["abs", "sqrt", "pow"],
       "repository": "runtime",
       "documentation_version": "1.0.5",
-      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Funittest%2Funittest_package_overview.html",
-      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/unittest/unittest_package_api/unittest_package_classes.html"
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fmath%2Fmath_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/math/math_package_api/math_package_funcs.html"
+    },
+    {
+      "package": "std.math.numeric",
+      "symbols": ["BigInt", "Decimal"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fmath_numeric%2Fmath_numeric_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/math_numeric/math_numeric_package_api/math_numeric_package_structs.html"
+    },
+    {
+      "package": "std.net",
+      "symbols": ["TcpSocket", "TcpServerSocket", "UdpSocket"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fnet%2Fnet_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/net/net_package_api/net_package_classes.html"
+    },
+    {
+      "package": "std.objectpool",
+      "symbols": ["ObjectPool"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fobjectpool%2Fobjectpool_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/objectpool/objectpool_package_api/objectpool_package_classes.html"
+    },
+    {
+      "package": "std.overflow",
+      "symbols": ["CheckedOp", "SaturatingOp", "WrappingOp"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Foverflow%2Foverflow_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/overflow/overflow_package_api/overflow_package_interfaces.html"
+    },
+    {
+      "package": "std.posix",
+      "symbols": ["open", "access", "close"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fposix%2Fposix_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/posix/posix_package_api/posix_package_funcs.html"
+    },
+    {
+      "package": "std.process",
+      "symbols": ["Process", "SubProcess"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fprocess%2Fprocess_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/process/process_package_api/process_package_classes.html"
+    },
+    {
+      "package": "std.random",
+      "symbols": ["Random"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Frandom%2Frandom_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/random/random_package_api/random_package_classes.html"
+    },
+    {
+      "package": "std.reflect",
+      "symbols": ["TypeInfo", "ClassTypeInfo", "PackageInfo"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Freflect%2Freflect_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/reflect/reflect_package_api/reflect_package_classes.html"
+    },
+    {
+      "package": "std.regex",
+      "symbols": ["Regex"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fregex%2Fregex_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/regex/regex_package_api/regex_package_classes.html"
+    },
+    {
+      "package": "std.runtime",
+      "symbols": ["gc", "getAllocatedHeapSize", "dumpHeapData"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fruntime%2Fruntime_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/runtime/runtime_package_api/runtime_package_funcs.html"
+    },
+    {
+      "package": "std.sort",
+      "symbols": ["sort"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fsort%2Fsort_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/sort/sort_package_api/sort_package_funcs.html"
     },
     {
       "package": "std.sync",
@@ -52,6 +229,78 @@
       "documentation_version": "1.0.5",
       "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fsync%2Fsync_package_overview.html",
       "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/sync/sync_package_api/sync_package_classes.html"
+    },
+    {
+      "package": "std.time",
+      "symbols": ["DateTime", "MonoTime"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Ftime%2Ftime_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/time/time_package_api/time_package_structs.html"
+    },
+    {
+      "package": "std.unicode",
+      "symbols": ["UnicodeRuneExtension", "UnicodeStringExtension"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Funicode%2Funicode_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/unicode/unicode_package_api/unicode_package_interfaces.html"
+    },
+    {
+      "package": "std.unittest",
+      "symbols": ["TestGroup", "TestSuite", "UnitTestCase"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Funittest%2Funittest_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/unittest/unittest_package_api/unittest_package_classes.html"
+    },
+    {
+      "package": "std.unittest.mock",
+      "symbols": ["mock", "spy"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Funittest_mock%2Funittest_mock_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/unittest_mock/unittest_mock_package_api/unittest_mock_package_functions.html"
+    },
+    {
+      "package": "std.unittest.testmacro",
+      "symbols": ["Test", "TestCase", "Assert"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Funittest_testmacro%2Funittest_testmacro_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/unittest_testmacro/unittest_testmacro_package_api/unittest_testmacro_package_macros.html"
+    },
+    {
+      "package": "std.unittest.mock.mockmacro",
+      "symbols": ["Called", "On"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Funittest_mock_mockmacro%2Funittest_mock_mockmacro_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/unittest_mock_mockmacro/unittest_mock_mockmacro_package_api/unittest_mock_mockmacro_package_macros.html"
+    },
+    {
+      "package": "std.unittest.common",
+      "symbols": ["DataProvider", "DataShrinker", "DataStrategy"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Funittest_common%2Funittest_common_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/unittest_common/unittest_common_package_api/unittest_common_package_interfaces.html"
+    },
+    {
+      "package": "std.unittest.diff",
+      "symbols": ["AssertPrintable"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Funittest_diff%2Funittest_diff_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/unittest_diff/unittest_diff_package_api/unittest_diff_package_interfaces.html"
+    },
+    {
+      "package": "std.unittest.prop_test",
+      "symbols": ["Arbitrary", "Generator", "Shrink"],
+      "repository": "runtime",
+      "documentation_version": "1.0.5",
+      "url": "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Funittest_prop_test%2Funittest_prop_test_package_overview.html",
+      "api_url": "https://docs.cangjie-lang.cn/docs/1.0.5/libs/std/unittest_prop_test/unittest_prop_test_package_api/unittest_prop_test_package_interfaces.html"
     }
   ]
 }

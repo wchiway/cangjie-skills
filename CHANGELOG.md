@@ -2,8 +2,18 @@
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-02
+
+Release notes: [v0.3.0](docs/releases/v0.3.0.md).
+
 ### Fixed
 
+- Restore the Linux/macOS/Windows Python 3.9/3.14 CI matrix with a compatible
+  Linux runner and portable temporary-path, newline and backup test fixtures.
+- Initialize Git-local exclusions safely when an empty Git template leaves the
+  info directory absent, including shared worktree metadata and concurrent edits.
+- Publish tagged versions with their explicit release notes rather than generated
+  commit summaries.
 - Check all allowed mirror caches before retrying a failed primary source.
 - Preserve concurrent or pre-existing installation files during failure cleanup.
 - Build artifacts in staging and restore previous outputs after caught publication
@@ -31,18 +41,21 @@
   total-match/truncation metadata, and source-preserving continuation commands.
 - Explicit per-repository version manifests and an offline, non-overwriting
   catalog generator with chapter ranges and unverified source-claim provenance.
-- Restricted independent runtime/stdx sources and six high-frequency standard
-  library navigation groups, including std.core, using verified 1.0.5 LTS links;
-  documentation versions do not imply automatic SDK matching.
+- Restricted independent runtime/stdx sources and standard-library package
+  navigation based on the official 1.0.5 LTS index; documentation versions do not
+  imply automatic SDK matching.
+- Actual Codex skill-discovery and Claude Code independent-entry checks, with
+  explicit outstanding menu, routing and Cursor acceptance boundaries.
+- Reproducible cjfmt/cjlint/cjdb tool-validation records and release procedures.
 - Eighteen proposed evaluation inputs, review criteria and an offline schema
   validator; no model comparison or paid evaluation has been run.
 - Capability-first assistant guidance and Windows Python command alternatives.
 
 ### Unchanged
 
-- The audited documentation snapshot and SDK/platform compatibility boundaries;
-  no newly audited release catalog, guessed library mirrors, automatic SDK
-  installation, new runtime dependencies or automatic publishing.
+- The audited development-guide snapshot and SDK/platform compatibility
+  boundaries; standard-library navigation does not replace that baseline. No
+  guessed library mirrors, automatic SDK installation or new runtime dependencies.
 
 ## 0.2.0 - 2026-10-10
 

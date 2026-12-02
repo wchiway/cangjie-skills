@@ -2,12 +2,12 @@
 
 ## 版本与证据
 
-- 本机只读核验：2026-12-02，Linux x86_64，`cjlint -v` 显示 1.0.5；`cjlint -h` 确认下文主要选项，且本机帮助确实将 `-e` 描述为冒号分隔，与官方正文空格写法冲突。本次没有扫描源码，未核验报告 schema、排除实际行为或告警退出码。
+- 实际验证：2026-12-02，Linux x86_64（WSL2），CJNative SDK 1.0.5，`cjlint -v` 显示 1.0.5。独立临时目录已验证 JSON/CSV 报告、`-e` 分隔行为、有告警、语法错误和空目录的退出码；实测细节及未覆盖边界见下文。`-h` 的冒号分隔说明与实现不符，空格分隔才在本样例生效。
 
 - 用户提供的 [1.0.5 cjlint 官网入口](https://cangjie-lang.cn/docs?url=%2F1.0.5%2Ftools%2Fsource_zh_cn%2Fcmd-tools%2Fcjlint_manual.html) 网页抽取只得到导航外壳；已核对 [1.0.5 直达正文](https://docs.cangjie-lang.cn/docs/1.0.5/tools/source_zh_cn/cmd-tools/cjlint_manual.html)。
 - 补充读取并校验 `cangjie_docs` 固定提交 `169f052c0517299bdab66723eab870552883b0e9` 的 `docs/tools/source_zh_cn/cmd-tools/cjlint_manual.md` 使用/规则章节；固定快照不是 1.0.5 SDK。
 - Context7 请求 1.0.5 实际返回 1.0.0 文档，只用来辅助定位，不冒充目标版本。版本冲突和 help/正文差异必须说明，具体执行以安装版本核验为准。
-- 共享 [工具链](../../cangjie/references/toolchain.md) 与 [文档导航](../../cangjie/references/docs-map.md)。
+- 共享 [工具链](../../cangjie/references/toolchain.md)、[文档导航](../../cangjie/references/docs-map.md) 与 [工具流程验收](../../cangjie/references/tool-validation.md)。
 
 ## 先确认扫描范围
 
@@ -23,7 +23,7 @@ cjlint -f ./src -r csv -o ./lint-output/report
 按任务选择一种报告，不自动执行全部命令。`-f` 后是 `.cj` 所在目录；1.0.5 正文明确不支持单个源码文件独立检查，建议单包路径，不能写成 `-f src/example.cj`。扫描多包/模块的支持范围随版本及中英文表述变化，应核对项目结构与安装版本。
 
 - `-r` 只确认 `json/csv`，默认 JSON；无 `-o` 时，即使指定 `-r` 也不生成报告。
-- 1.0.5 CSV 示例 `-o ./report` 生成 `report.csv`，JSON 应核对实际生成文件；不要凭名称/后缀假定报告位置。
+- 建议显式使用 `-o ./lint-output/report.json` 或 `report.csv`，本次两种文件名均按原样生成。无后缀的 `-o ./report` 实测生成 `report.json`，但名称以 `json`/`csv` 结尾却没有点号时（如 `warn-json`、`reportcsv`）可能直接使用原名；不要凭格式参数推断实际路径。
 - 检查新目录是否能创建、是否会覆盖旧报告；旧报告存在不说明本次成功。记录此次退出码、扫描日志与产物。
 - 没有官方证据支持 HTML/SARIF 或单文件模式，不猜选项。静态检查不能代替 `cjc` 编译、`cjpm test` 或完整安全审计。
 
@@ -37,7 +37,7 @@ cjlint -f ./src -r csv -o ./lint-output/report
 | `-c DIR` | `config` 所在父目录 | 不是直接指定某个 JSON 配置文件 |
 | `-m DIR` | `modules` 所在父目录 | 不等同于 `--import-path` |
 | `--import-path DIR` | 额外 `.cjo` 搜索路径 | 需要有效匹配版本/目标的接口产物 |
-| `-e ...` | 文件/目录/配置排除 | 1.0.5 help 与正文的分隔写法冲突，先核对 |
+| `-e ...` | 文件/目录/配置排除 | 本次 1.0.5 实测空格分隔生效；冒号分隔未排除目标文件 |
 
 假设任务选择的目录结构确实是 `./tools/cjlint/config` 与 `./tools/cjlint/modules`，父目录用法为：
 
@@ -92,7 +92,7 @@ cjlint -f ./src --import-path "./target/release ./dependency-interfaces" -r json
 
 ## 文件排除与版本冲突
 
-1.0.5 的 help 将 `-e` 描述为冒号分隔，文件级屏蔽正文却要求用双引号包裹、空格分隔；固定快照 help 已改为空格。下列是**1.0.5 正文/固定快照的形态**，执行前必须用安装版本 help 和最小目录试验核对：
+1.0.5 的 help 将 `-e` 描述为冒号分隔，文件级屏蔽正文却要求用双引号包裹、空格分隔；固定快照 help 已改为空格。本次 1.0.5 Linux 实测支持正文的空格写法：对含 `a.cj`、`b.cj`、`keep.cj` 的目录，`-e "a.cj b.cj"` 只剩 `keep.cj` 的告警；`-e "a.cj:b.cj"` 仍报告三个文件。两个进程均返回 0，退出码不能证明排除生效。其他版本仍以目标 SDK 的最小试验核对：
 
 ```bash
 cjlint -f src/ -e "generated/ test_only.cj" -r json -o ./lint-output/report
@@ -108,11 +108,70 @@ cjlint -f src/ -e "generated/ test_only.cj" -r json -o ./lint-output/report
 
 1. 先确认扫描完成、依赖完整和实际文件范围；再解释规则告警，按真实位置读源码。
 2. 对副作用、异常、并发、路径/日志等规则区分“潜在问题”与已经证实的行为，结合上下文验证，不能以规则名自动推断可利用漏洞。
-3. JSON/CSV 的具体字段先观察真实报告，公开手册未在本次明确固定 schema；不编造 `.issues`、severity 枚举或“有告警必定非零退出”。
+3. JSON/CSV 的具体字段先观察目标 SDK 的真实报告；本次 JSON 顶层是数组，CSV 存在表头/数据列数不一致，详见下文。不要假定 `.issues` 或完整 severity 枚举，也不能用进程返回 0 判断无告警或语法有效。
 4. 优先最小修复，检查 diff 和必要构建/测试；重复同范围 cjlint 验证相关告警消失且没有新问题。
 5. 只在有理由时采用最窄屏蔽；检查原规则仍启用，避免让规则列表和路径排除意外缩小。
 
 1.0.5 规格列出部分锁别名/宏场景未覆盖或需要特定路径，不能因为“无告警”宣布没有数据竞争、死锁、秘密泄露或宏问题。
+
+## 1.0.5 最小流程实测
+
+在独立新临时目录创建 `src/` 和 `reports/`。`src/a.cj` 内容如下；另存同包的 `src/b.cj`、`src/keep.cj`，分别把函数名改为 `Other_Name`、`Third_Name`，返回值改为 `2`、`3`，保留其余内容：
+
+```cangjie
+package lintcase
+func Bad_Name(): Int64 {
+    return 1
+}
+```
+
+保持 SDK 默认规则配置，不传 `-c/-m`，从临时目录运行；`timeout` 是 Linux 外部时间限制：
+
+```bash
+timeout 30s cjlint -f src -r json -o reports/warnings.json
+timeout 30s cjlint -f src -r csv -o reports/warnings.csv
+timeout 30s cjlint -f src -e "a.cj b.cj" -r json -o reports/exclude-space.json
+timeout 30s cjlint -f src -e "a.cj:b.cj" -r json -o reports/exclude-colon.json
+```
+
+四次均返回 `0`；JSON/CSV 基线各有 3 条 `G.NAM.04` 函数命名建议；空格排除后 1 条，冒号排除后仍 3 条。实际 JSON 是顶层数组，单条记录形态如下（路径已换为示意路径）：
+
+```json
+[
+  {
+    "file": "/temporary-example/src/a.cj",
+    "line": 2,
+    "column": 1,
+    "endLine": 4,
+    "endColumn": 2,
+    "analyzerName": "cangjieCodeCheck",
+    "description": "G.NAM.04: Function name 'Bad_Name' recommend to use lower camel case",
+    "defectLevel": "SUGGESTIONS",
+    "defectType": "G_NAM_04_function_naming_information",
+    "language": "cangjie"
+  }
+]
+```
+
+这里观察到的 `SUGGESTIONS` 只是本样例级别，不是完整枚举。CSV 表头是 `SourceFile,Line,Column,Description,DefectType,DefectLevel` 六列，数据却是八列：路径、起始行、起始列、结束行、结束列、描述、类型、级别。本样例每条数据的起止位置为 `2,1,4,2`；不能直接按六列表头把描述映射到第 4 列。自动化优先使用本次已核对的 JSON 数组，并在升级 SDK 后重新确认 schema。
+
+另外分别扫描有效的 `main() { println(1) }`、语法错误的下列文件、空目录及不存在目录，结果为：
+
+```cangjie
+main() {
+    let value =
+}
+```
+
+| 输入 | cjlint 退出码 | 实际结果 |
+| --- | --- | --- |
+| 有效且本样例无告警的目录 | `0` | JSON 为 `[]` |
+| 上述语法错误文件所在目录 | `0` | JSON 仍为 `[]`，标准输出/错误为空 |
+| 空目录或不存在目录 | `255` | 输出 `There is no cangjie file or all cangjie files are excluded`，无报告 |
+
+同一语法错误文件经 `cjc main.cj -o invalid` 返回 `1`，诊断为 `expected expression after '=', found '}'`。因此 `cjlint` 的 `0 + []` 在此版本不能替代编译成功；CI 还需独立确认构建有效、报告成功生成，并按项目政策解析真实告警。不要把本样例的语法错误退出码推广为所有错误都返回 0。
+
+本次未覆盖自定义规则/依赖路径、宏、多包、`.cfg` 排除及注释屏蔽，也未据此验证完整规则的误报/漏报率。原始报告含绝对源码路径，作为日志共享前须按任务要求处理。
 
 ## 按篇取证和报告
 

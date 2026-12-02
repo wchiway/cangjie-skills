@@ -6,7 +6,7 @@
 
 ## 范围与结果
 
-- 技能 references Markdown 中全部 **6 个** `cangjie` 代码块：5 个可执行程序通过编译和精确输出检查；1 个单元测试示例通过 cjpm 执行。正例不允许编译警告。
+- 主技能 `cangjie/references/` Markdown 中登记的全部 **6 个** `cangjie` 代码块：5 个可执行程序通过编译和精确输出检查；1 个单元测试示例通过 cjpm 执行。正例不允许编译警告。工具技能中的格式化、lint 与调试样例属于独立的[工具流程验收](tool-validation.md)，不计入这六个语言回归块。
 - 新增 [集合与 Resource 范例](recipes.md)：词频统计使用显式键顺序、检查缺失键；Resource 验证正常退出、业务异常、异常捕获前已关闭及关闭后拒绝使用。均以完整程序运行，不访问网络或创建用户文件。
 - `cjpm init`、release build/run、debug build、test `--no-run` 通过；仅编译结果不计为用例执行。
 - Release、Debug、coverage 各执行 **13 个用例、29 个断言**：技能示例 1 个、语义回归 12 个；各模式零失败、零跳过。
