@@ -2,6 +2,8 @@
 
 面向 AI 编程助手的仓颉（Cangjie）语言技能集，帮助编写、解释、重构和排查仓颉代码，并提供工具链使用指导与官方文档查询。
 
+![Cangjie Skills 推广图](assets/cangjie-skills-promo-minimal.png)
+
 项目采用按需加载：保留语言规则与轻量文档目录，需要细节时按篇读取官方原文，不要求下载或克隆仓颉官方文档整库。
 
 [GitHub](https://github.com/wchiway/cangjie-skills) · [GitCode](https://gitcode.com/chiway/cangjie-skills) · [变更记录](CHANGELOG.md)
