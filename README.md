@@ -246,7 +246,7 @@ python3 skills/cangjie/scripts/cloud_docs.py --repository runtime --catalog /pat
 python3 -I -B scripts/build_doc_catalog.py --source-dir /path/to/cangjie_docs --repository docs --ref '<40位提交SHA>' --output /path/to/new-catalog.json
 ```
 
-生成器不联网、不执行输入目录代码、不跟随符号链接、不覆盖已有输出；记录来源声明、schema、哈希和章节。安全扫描需要支持 `dir_fd` / `O_NOFOLLOW` 的 POSIX 环境；不支持时明确失败，不启用不安全回退。读取已生成目录与普通技能检索不要求扫描能力。手工指定 SHA 加内容扫描不证明来源提交匹配，更不代表语义已审核或 SDK 已验证。本轮没有生成或审核新发行版目录。完整说明见 [文档导航](skills/cangjie/references/docs-map.md)。
+生成器不联网、不执行输入目录代码、不跟随符号链接、不覆盖已有输出；记录来源声明、schema、哈希和章节。安全扫描需要支持 `dir_fd` / `O_NOFOLLOW` 的 POSIX 环境；不支持时明确失败，不启用不安全回退。读取已生成目录与普通技能检索不要求扫描能力。手工指定 SHA 加内容扫描不证明来源提交匹配，更不代表语义已审核或 SDK 已验证。完整说明见 [文档导航](skills/cangjie/references/docs-map.md)。
 
 ## 验证
 
@@ -279,15 +279,15 @@ SDK 测试会创建独立临时项目，保留源码、逐命令日志、XML 报
 
 详细范围见 [SDK 验证记录](skills/cangjie/references/sdk-validation.md)。这不代表验证了官方文档的所有示例、全部平台或 SDK 1.1；宏、跨语言互操作和 stdx 网络程序仍需按实际项目另行测试。
 
-### 技能效果评测：待确认的提案
+### 技能评测资料
 
-[评测提案](evals/README.md)提供 18 个合成候选输入、关键事实和评分建议；尚未获准或执行完整模型对比，不能把辅助工具测试通过当成助手回答质量提升。
+[评测资料](evals/README.md)提供 18 个合成候选输入、关键事实和评分建议，目前为提案数据，不包含已执行的模型对比结果。
 
 ```bash
 python3 -B scripts/validate_evals.py
 ```
 
-该命令仅校验结构、重复输入和参考可达性，不调用模型、不运行生成代码、不评分。实际对比需先审核输入与评分，补齐隔离工程，再确认助手入口和费用；不会自动发起付费评测。
+该命令仅校验结构、重复输入和参考可达性，不调用模型、不运行生成代码、不评分。
 
 ### CI、打包与发布
 
@@ -297,19 +297,6 @@ python3 -B scripts/validate_evals.py
 - 推送 `v*` 标签会在同一测试与打包门禁通过后创建 GitHub Release；普通 push 不发布新版本。不自动推送 GitCode 镜像。
 - `SDK Validation (Manual)` 仅供已配置 `self-hosted, linux, x64, cangjie` 标签和 `CANGJIE_HOME` 的可信 runner 手动运行；没有 runner 时不要触发。不会为公共 PR 自动执行 SDK 或用户构建脚本，也不会自动安装 SDK。
 - 第三方 Actions 固定到提交 SHA；普通任务只有读取权限，仅标签发布任务获得仓库内容写权限。
-
-## 推送前隐私检查
-
-```bash
-python3 -B -m unittest tests.test_privacy -v
-```
-
-此检查读取当前 Git 受管文件的工作树内容，检查常见本机用户目录、私钥和凭据特征；错误仅报告文件、行号和类型，不输出匹配值。提交前还应核对暂存区及待推送历史，工作树清理不会移除旧提交中的数据。它不是完整 DLP 或二进制元数据审计，也不匿名化 Git 提交的作者、提交者或邮箱；需要处理提交身份时应单独确认，不能擅自改写历史。
-
-- `.serena/`、`.solascope/`、Claude Code 的 `settings.local.json`、`.env`、日志、编辑器缓存和构建产物通过共享忽略规则排除，避免把本机路径、检索缓存或私有配置误提交。不要使用强制暂存绕过这些规则；`.env.example` 仅允许不含真实凭据的模板。
-- `AGENTS.md`、`CLAUDE.md` 及本地计划按本项目约定由 `.git/info/exclude` 排除，不随仓库发布。忽略规则不会自动移除已被跟踪的文件，提交前仍需审查实际文件清单。
-- SDK 验证生成的原始日志、JSON 和 XML 可能含运行机器的路径或其他本地信息，不应直接公开。手动 `SDK Validation (Manual)` 工作流会上传这些验证产物，运行前须确认授权与产物内容；普通 push 不触发该手动工作流。
-- 公开仓库地址、必要的上游版权/许可署名、通用环境变量和明确的测试占位值不是本机隐私，不为去隐私而破坏安装链接、许可或安全测试。
 
 ## 常见问题
 
