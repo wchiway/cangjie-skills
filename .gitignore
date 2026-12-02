@@ -18,3 +18,9 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Local navigation caches, private assistant settings and execution logs
+.serena/
+.solascope/
+**/.claude/settings.local.json
+*.log
