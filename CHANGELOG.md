@@ -14,6 +14,9 @@
 
 ### Added
 
+- Explicit `--update` installation with persistent backups, legacy single-skill
+  migration, managed-file hashes, local-file preservation, update previews,
+  conflict checks and failure recovery; existing installs need not be deleted.
 - Four visible Cangjie entry skills and six non-user-invocable internal skills;
   the main entry initializes local project guidance and routes session tasks.
 - Read-only five-tool doctor with bounded optional compiler/manager version

@@ -1,6 +1,7 @@
 """Select the portable skill payload, excluding local caches and build output."""
 
 from pathlib import Path
+import stat
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,11 +17,16 @@ SUFFIXES = {".md", ".jsonl", ".yaml", ".py", ".cj", ".svg"}
 
 
 def reject_symlink_path(path):
-    """Reject symlinks in the path itself and its existing parent components."""
+    """Reject symlinks and Windows reparse points, including parent components."""
     path = Path(path).expanduser().absolute()
     for component in reversed((path, *path.parents)):
-        if component.is_symlink():
-            raise ValueError(f"Symbolic links are not allowed in payload or destination paths: {component}")
+        try:
+            current = component.lstat()
+        except FileNotFoundError:
+            continue
+        reparse = getattr(current, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
+        if stat.S_ISLNK(current.st_mode) or reparse:
+            raise ValueError(f"Symbolic links or Windows reparse points are not allowed in payload or destination paths: {component}")
 
 
 def payload_files(source=SKILL, *, required_files=None):

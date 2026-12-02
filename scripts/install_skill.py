@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Install all ten sibling skills without merging or replacing existing directories.
+"""Install all ten sibling skills; update existing installations only with --update.
 
---destination remains the primary skill path; the other skills go beside it.
-For updates, install the complete bundle in a fresh directory and inspect it before
-manually replacing a previous installation. Hard termination may leave partial
-skills; never retry by merging them with a fresh bundle.
+--destination remains the primary cangjie path; the other skills go beside it.
+Explicit updates retain persistent backups and refuse conflicting local changes.
+Hard termination retains an update lock and recovery files for manual inspection.
 """
 
 import argparse
+import hashlib
 from pathlib import Path
 import shutil
 import sys
@@ -61,6 +61,10 @@ def installation_targets(destination):
         raise FileExistsError(f"Destination exists; inspect it before updating: {destination}")
     if destination.name != "cangjie":
         raise ValueError("The primary destination must be named cangjie so sibling shared-resource references remain valid; use --skills-dir PARENT or --destination PARENT/cangjie")
+    from skill_update import LOCK
+    lock = destination.parent / LOCK
+    if lock.exists() or lock.is_symlink():
+        raise FileExistsError(f"Existing update lock; inspect recovery instructions at {lock / 'backup.txt'} before installing: {lock}")
     targets = {name: destination.parent / name for name in SKILL_NAMES}
     for target in targets.values():
         if target.exists() or target.is_symlink():
@@ -71,8 +75,10 @@ def installation_targets(destination):
 
 def install(destination):
     """Install one complete sibling bundle and return its total payload file count."""
+    from skill_update import MANIFEST, manifest_bytes
     files = bundle_payload_files()
     targets = installation_targets(destination)
+    hashes = {name: {} for name in SKILL_NAMES}
     creations = {}
     directories = set()
     try:
@@ -107,6 +113,19 @@ def install(destination):
                 # Use the same stat API as cleanup; older Windows fstat may omit file IDs.
                 created.append((target, target.lstat(), False))
                 shutil.copyfileobj(incoming, outgoing)
+                # Hash the opened source, not a later user edit to the installed file.
+                incoming.seek(0)
+                hashes[name][Path(*relative.parts[1:]).as_posix()] = hashlib.sha256(incoming.read()).hexdigest()
+        for name, root in targets.items():
+            manifest = root / MANIFEST
+            reject_symlink_path(manifest)
+            original = creations[name][0][1]
+            current = root.lstat()
+            if (current.st_dev, current.st_ino) != (original.st_dev, original.st_ino):
+                raise OSError(f"{root}: entry was replaced; left untouched")
+            with manifest.open("xb") as outgoing:
+                creations[name].append((manifest, manifest.lstat(), False))
+                outgoing.write(manifest_bytes(hashes[name]))
     except BaseException as error:
         residual = []
         for created in reversed(tuple(creations.values())):
@@ -125,7 +144,12 @@ def main(argv=None):
     target.add_argument("--skills-dir", type=Path, help="Parent directory for all ten sibling skills")
     parser.add_argument("--project", type=Path, help="Existing project root; default is a user-level installation")
     parser.add_argument("--dry-run", action="store_true", help="Validate and list all destinations without writing anything")
+    parser.add_argument("--update", action="store_true", help="Update identified skills, retaining a persistent backup and local unmanaged files")
+    parser.add_argument("--backup-dir", type=Path, help="Persistent update backups outside source and skills directories (requires --update)")
+    parser.add_argument("--overwrite-modified", action="store_true", help="Back up and replace locally modified managed payload (requires --update)")
     args = parser.parse_args(argv)
+    if (args.backup_dir or args.overwrite_modified) and not args.update:
+        parser.error("--backup-dir and --overwrite-modified require --update")
     if args.project and not args.assistant:
         parser.error("--project requires --assistant")
     base = args.project.expanduser().absolute() if args.project else Path.home()
@@ -138,6 +162,10 @@ def main(argv=None):
     else:
         destination = base / LOCATIONS[args.assistant] / "cangjie"
     try:
+        if args.update:
+            from skill_update import update
+            update(destination, backup_dir=args.backup_dir, overwrite_modified=args.overwrite_modified, dry_run=args.dry_run)
+            return 0
         targets = installation_targets(destination)
         if args.dry_run:
             print(f"Would install {len(bundle_payload_files())} files across {len(targets)} skills:")
@@ -146,7 +174,8 @@ def main(argv=None):
             return 0
         count = install(destination)
     except (OSError, ValueError) as error:
-        print(f"Error: {error}. Existing installations are never overwritten; inspect any partial destination before retrying.", file=sys.stderr)
+        guidance = "Inspect the reported backup, conflicts and recovery lock before retrying." if args.update else "Existing installations are never overwritten without --update; inspect any partial destination before retrying."
+        print(f"Error: {error}. {guidance}", file=sys.stderr)
         return 1
     print(f"Installed {count} files across {len(targets)} skills to {destination.parent}")
     for name, path in targets.items():

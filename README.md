@@ -28,7 +28,7 @@ python3 -B skills/cangjie/scripts/cloud_docs.py search Option --lang all
 
 然后向 Codex 输入：`使用 $cangjie，先核对项目 SDK 版本，再帮我排查这个 Option 类型错误。`
 Cursor / Claude Code 用户把安装参数改为 `--assistant cursor` / `--assistant claude`。
-Windows 可将 `python3` 替换为 `python`。安装器一次复制全部 10 个技能及许可证，任一同名目标已存在时拒绝覆盖；可先加 `--dry-run` 预览。
+Windows 可将 `python3` 替换为 `python`。安装器一次复制全部 10 个技能及许可证；普通安装在同名目标已存在时拒绝覆盖，已有安装使用下文的 `--update` 自动备份更新，无需先删除。可加 `--dry-run` 预览。
 
 Claude Code 可使用 `/cangjie`、`/cangjie-doctor`、`/cangjie-docs`、`/cangjie-cjpm-init`。`/cangjie` 自动读取 `cangjie-init`，安全创建或追加项目根目录的 `AGENTS.md` 说明，再进入当前会话编程模式；Git 项目添加精确的本地排除，已跟踪文件不会被取消跟踪。已有受管说明不重复写，用户改过的块或不完整标记明确报冲突，不覆盖。无写权限/Python 时报告阻塞，仍可只读辅助。
 
@@ -153,8 +153,32 @@ If the files or tools are unavailable, say so; do not claim they were read or ru
 
 ### 更新与卸载
 
-安装器只复制、不覆盖、不自动更新。更新时先拉取仓库或下载新发布包，检查本地修改，将本项目已有安装（旧版只有 `cangjie`，新版共十个目录）整体移动到 skills 目录之外备份，再重新安装；不要把备份放在会被助手扫描的 skills 目录内。不移动或删除其他来源的同名技能，先解决归属冲突。
-卸载时只移除自己安装的本项目十个目录（符号链接安装则仅移除链接），不需要更改全局配置。项目 `AGENTS.md` 和本地排除不会因卸载自动删除，先审查内容再手工处理。
+**已有安装不需要删除或手工搬走。** 先取得新版仓库，在其根目录执行显式更新；普通安装仍拒绝覆盖，避免把安装命令误用于同名的其他技能。
+
+```bash
+# 先只读预览：不创建备份、锁或写入安装目录
+python3 -B scripts/install_skill.py --assistant claude --update --dry-run
+
+# 更新已安装技能，自动备份；旧版只有 cangjie 也可直接升级
+python3 -B scripts/install_skill.py --assistant claude --update
+
+# 同样支持 Codex / Cursor、项目级和自定义目录
+python3 -B scripts/install_skill.py --assistant codex --update
+python3 -B scripts/install_skill.py --assistant claude --project /path/to/project --update
+python3 -B scripts/install_skill.py --skills-dir /path/to/skills --update
+
+# 可指定技能扫描目录之外的备份位置
+python3 -B scripts/install_skill.py --assistant claude --update --backup-dir /path/to/backups
+```
+
+- 自动校验已有目录的 Skill 身份，拒绝符号链接或其他技能占用；缺少的 sibling 直接补安装，不要求手工删除。
+- 写入安装文件前创建唯一、持久的备份，默认在 `~/.cache/cangjie-skills/backups/`，位于助手技能扫描目录之外并打印实际位置。`previous/skills/` 保留原有已知文件，`recovery.json` 记录改动；成功后才写 `COMPLETE`。这是受管文件备份，不是整个技能父目录备份；用户自建文件保留原位。备份不自动清除；不修改助手全局设置、不联网或自动更新仓库。
+- 保留用户自建、未登记且与新版包不冲突的文件；首次安装和更新成功后在每个技能目录生成 `.cangjie-install.json`，登记受管文件的相对路径与哈希；该本地安装清单不进入源码分发包。后续更新发现受管文件被本地修改时默认拒绝，先审查差异；只有明确希望备份后覆盖这些修改时才使用 `--update --overwrite-modified`，不能把它作为每次更新的默认命令。
+- 旧版无安装清单时，无法可靠区分旧包文件和同路径的本地修改：首次迁移明确报告这一边界，备份后更新本次包的同名文件，保留包外自建文件。应先用 `--dry-run` 检查，不谎称已识别所有历史修改。
+- 只清理由旧清单登记、确认未修改且新版不再提供的文件；无清单时不猜测删除陌生文件。更新/回滚遇到并发变更时保留外来文件，报告冲突和恢复位置。
+- 更新需要文件系统硬链接及系统的安全独占重命名支持（已实现 Linux/macOS/Windows 路径）；不支持时明确失败，不降级为无条件覆盖。异常或中断时尽力恢复旧安装并保留备份；多文件/多技能更新不是整体原子事务。硬终止可能留下技能父目录的 `.cangjie-update.lock/` 和部分更新；锁内 `backup.txt` 指向此次备份。遇到残留先检查恢复数据，不自动删除旧锁或强行重试。
+
+卸载时只移除自己安装的本项目十个目录（符号链接安装则仅移除链接），不需要更改全局配置。项目 `AGENTS.md`、本地排除和更新备份不会因卸载自动删除，先审查内容再手工处理。
 
 ## 环境检测与项目说明
 
@@ -275,7 +299,7 @@ python3 -B scripts/validate_evals.py
 
 **安装后找不到技能？** 检查目标内是否为 `cangjie/SKILL.md`，避免多嵌套一层目录；确认助手版本支持技能后重新加载。检查用户级与项目级是否重复安装同名技能。
 
-**提示目标目录已存在？** 这是防覆盖保护，不是安装失败后应强制重试的理由。先检查已有目录或链接；更新步骤见前文。复制过程中若因磁盘权限等失败，检查可能保留的部分目标后再重试。
+**已安装，提示目标目录已存在？** 普通安装保留防覆盖保护。更新本项目旧安装用 `python3 -B scripts/install_skill.py --assistant claude --update`，不需要先删除目录；可加 `--dry-run` 预览。身份、清单、符号链接或残留锁冲突不是应强行覆盖的理由，先审查错误和备份路径。
 
 **Python 或网络不可用？** 技能规则仍可手动加载。无 Python 时使用助手网页读取工具；有 Python 但离线时只可 `--offline` 读取已有有效缓存。目录检索和 `info` 不需要网络，检索无命中不代表官方文档不存在。
 

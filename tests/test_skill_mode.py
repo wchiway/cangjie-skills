@@ -383,3 +383,54 @@ class BundleModeSmokeTests(unittest.TestCase):
                 self.assertEqual(report["exclude"]["status"], "git-unavailable")
                 self.assertEqual((project / "AGENTS.md").exists(), not bool(options))
             self.assertEqual((project / "AGENTS.md").read_text(encoding="utf-8"), project_init.GUIDE)
+
+
+class UpdateCliSmokeTests(unittest.TestCase):
+    def test_cli_updates_legacy_without_deletion_and_preserves_custom_notes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            installed = root / "skills"
+            primary = installed / "cangjie"
+            primary.mkdir(parents=True)
+            legacy = "---\nname: cangjie\ndescription: Legacy Cangjie installation\n---\n\n# Old installed guide\n"
+            (primary / "SKILL.md").write_text(legacy, encoding="utf-8")
+            shutil.copyfile(ROOT / "LICENSE", primary / "LICENSE")
+            shutil.copyfile(ROOT / "skills/cangjie/NOTICE.md", primary / "NOTICE.md")
+            notes = primary / "references/local-notes.md"
+            notes.parent.mkdir()
+            notes.write_bytes(b"local notes: preserve exactly\n")
+            backup = root / "backups"
+            env = dict(os.environ, PATH="", PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1")
+            env.pop("PYTHONPATH", None)
+            env.pop("PYTHONHOME", None)
+
+            def run(*arguments):
+                return subprocess.run(
+                    [sys.executable, "-B", str(ROOT / "scripts/install_skill.py"), "--skills-dir", str(installed), "--backup-dir", str(backup), "--update", *arguments],
+                    cwd=str(root), env=env, capture_output=True, timeout=30,
+                )
+
+            before = {path.relative_to(installed): path.read_bytes() for path in installed.rglob("*") if path.is_file()}
+            preview = run("--dry-run")
+            self.assertEqual(preview.returncode, 0, preview.stderr.decode(errors="replace"))
+            self.assertEqual(before, {path.relative_to(installed): path.read_bytes() for path in installed.rglob("*") if path.is_file()})
+            self.assertFalse(backup.exists())
+            updated = run()
+            self.assertEqual(updated.returncode, 0, updated.stderr.decode(errors="replace"))
+            expected = (ROOT / "skills/cangjie/SKILL.md").read_bytes()
+            self.assertEqual((primary / "SKILL.md").read_bytes(), expected)
+            self.assertEqual(notes.read_bytes(), b"local notes: preserve exactly\n")
+            self.assertEqual({path.name for path in installed.iterdir() if path.is_dir()}, VISIBLE | INTERNAL)
+            saved_guides = list(backup.rglob("SKILL.md"))
+            self.assertTrue(any(path.read_bytes() == legacy.encode("utf-8") for path in saved_guides))
+            repeated = run()
+            self.assertEqual(repeated.returncode, 0, repeated.stderr.decode(errors="replace"))
+            modified = expected + b"\nLocal managed-file edit\n"
+            (primary / "SKILL.md").write_bytes(modified)
+            refused = run()
+            self.assertEqual(refused.returncode, 1)
+            self.assertEqual((primary / "SKILL.md").read_bytes(), modified)
+            approved = run("--overwrite-modified")
+            self.assertEqual(approved.returncode, 0, approved.stderr.decode(errors="replace"))
+            self.assertEqual((primary / "SKILL.md").read_bytes(), expected)
+            self.assertEqual(notes.read_bytes(), b"local notes: preserve exactly\n")
