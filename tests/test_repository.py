@@ -120,3 +120,14 @@ class RepositoryTests(unittest.TestCase):
         self.assertNotRegex(generic, r"(?m)^\s*python3 .*scripts/")
         self.assertIn("本安装流程不采用项目规则桥接", guide)
         self.assertNotIn("可在用户授权后采用项目规则桥接", guide)
+
+    def test_install_guide_prefers_domestic_gitcode_mirror(self):
+        guide = (ROOT / "INSTALL.md").read_text(encoding="utf-8")
+        domestic = "git clone https://gitcode.com/chiway/cangjie-skills.git"
+        github = "git clone https://github.com/wchiway/cangjie-skills.git"
+        self.assertIn("国内环境默认优先使用", guide)
+        self.assertIn(domestic, guide)
+        self.assertIn(github, guide)
+        self.assertLess(guide.index(domestic), guide.index(github))
+        self.assertIn("镜像可能存在同步延迟", guide)
+        self.assertIn("不要连续执行两条克隆命令", guide)
