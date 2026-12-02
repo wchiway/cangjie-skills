@@ -79,7 +79,6 @@ python3 -B skills/cangjie/scripts/cloud_docs.py search Option --lang all --json
 - [官方文档来源与版本选择](skills/cangjie/references/docs-map.md)
 - [标准库与扩展库 API 导航](skills/cangjie/references/api-navigation.md)
 - [SDK 验证范围](skills/cangjie/references/sdk-validation.md)
-- [宿主加载与安装验收](docs/host-validation.md)
 
 ## 来源与许可
 
