@@ -5,6 +5,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("validate_evals", ROOT / "scripts/validate_evals.py")
@@ -46,8 +47,26 @@ class EvalProposalTests(unittest.TestCase):
     def test_api_navigation_is_version_labelled_and_official(self):
         data = json.loads((ROOT / "skills/cangjie/references/api-map.json").read_text(encoding="utf-8"))
         self.assertEqual(data["schema_version"], 1)
-        self.assertGreaterEqual(len(data["entries"]), 4)
+        self.assertEqual(data["documentation_release"], "1.0.5 LTS")
+        self.assertEqual(data["provenance_url"], "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fcore%2Fcore_package_overview.html")
+        packages = [row["package"] for row in data["entries"]]
+        self.assertEqual(len(packages), len(set(packages)))
+        self.assertEqual(set(packages), {"std.core", "std.collection", "std.fs", "std.io", "std.unittest", "std.sync"})
         for row in data["entries"]:
-            self.assertEqual(row["documentation_version"], "1.0.0")
+            self.assertEqual(row["documentation_version"], "1.0.5")
+            self.assertEqual(row["repository"], "runtime")
+            package_path = f"/1.0.5/libs/std/{row['package'].split('.', 1)[1]}/"
             for field in ("url", "api_url"):
-                self.assertTrue(row[field].startswith("https://docs.cangjie-lang.cn/docs/1.0.0/libs/std/"))
+                link = urlsplit(row[field])
+                self.assertEqual(link.scheme, "https")
+                self.assertIn(link.netloc, {"cangjie-lang.cn", "docs.cangjie-lang.cn"})
+                if link.netloc == "cangjie-lang.cn":
+                    self.assertEqual(link.path, "/docs")
+                    query = parse_qs(link.query)
+                    self.assertEqual(set(query), {"url"})
+                    self.assertEqual(len(query["url"]), 1)
+                    self.assertTrue(query["url"][0].startswith(package_path))
+                else:
+                    self.assertTrue(link.path.startswith("/docs" + package_path))
+            if row["package"] == "std.unittest":
+                self.assertIn("UnitTestCase", row["symbols"])

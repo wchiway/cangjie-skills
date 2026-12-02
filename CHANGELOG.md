@@ -31,8 +31,9 @@
   total-match/truncation metadata, and source-preserving continuation commands.
 - Explicit per-repository version manifests and an offline, non-overwriting
   catalog generator with chapter ranges and unverified source-claim provenance.
-- Restricted independent runtime/stdx sources and five high-frequency standard
-  library navigation groups, labelled as documentation 1.0.0, not SDK matching.
+- Restricted independent runtime/stdx sources and six high-frequency standard
+  library navigation groups, including std.core, using verified 1.0.5 LTS links;
+  documentation versions do not imply automatic SDK matching.
 - Eighteen proposed evaluation inputs, review criteria and an offline schema
   validator; no model comparison or paid evaluation has been run.
 - Capability-first assistant guidance and Windows Python command alternatives.

@@ -162,6 +162,24 @@ class NavigationTests(unittest.TestCase):
         self.assertEqual(code, 0)
         result = json.loads(out)
         self.assertTrue(result["results"])
-        self.assertTrue(all("documentation_version" in row for row in result["results"]))
+        self.assertTrue(all(row["documentation_version"] == "1.0.5" for row in result["results"]))
         self.assertFalse(result["sdk_version_matched"])
+        download.assert_not_called()
+
+    def test_core_lts_navigation_uses_requested_overview_and_known_symbols(self):
+        overview = "https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fcore%2Fcore_package_overview.html"
+        with patch.object(docs, "download") as download:
+            for query in ("std.core", "Array", "String", "Option", "Resource", "Object"):
+                with self.subTest(query=query):
+                    code, out, _ = self.run_cli("api", query, "--json")
+                    self.assertEqual(code, 0)
+                    result = json.loads(out)
+                    core = next(row for row in result["results"] if row["package"] == "std.core")
+                    self.assertEqual(core["documentation_version"], "1.0.5")
+                    self.assertEqual(core["url"], overview)
+                    self.assertFalse(result["sdk_version_matched"])
+            code, out, _ = self.run_cli("api", "std.core")
+            self.assertEqual(code, 0)
+            self.assertIn("docs 1.0.5", out)
+            self.assertIn(overview, out)
         download.assert_not_called()

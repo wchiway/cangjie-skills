@@ -16,9 +16,10 @@ four visible entry skills with six internal tool/project skills. The original
 repository and its images are not bundled. Shared resources remain in cangjie/;
 redistribute and install the full sibling skill bundle, not an internal skill alone.
 
-API navigation additionally records links from the official standard-library
-index at https://docs.cangjie-lang.cn/docs/1.0.0/libs/std/std_module_overview.html,
-checked on 2026-12-01. These are version-labelled navigation links, not copied
+API navigation additionally records official standard-library 1.0.5 LTS links,
+with https://cangjie-lang.cn/docs?url=%2F1.0.5%2Flibs%2Fstd%2Fcore%2Fcore_package_overview.html
+as the source entry. Six package overviews and representative API pages were
+checked on 2026-12-02. These are version-labelled navigation links, not copied
 API pages, a new audited repository snapshot, or a claim of SDK compatibility.
 
 Documentation, instructions, metadata, assets, catalog data, and Cangjie
